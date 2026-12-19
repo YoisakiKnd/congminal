@@ -3,7 +3,23 @@
 import argparse,hashlib,base64,io,json,os,shutil,subprocess,tempfile,urllib.request,zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--destination',type=Path,action='append',required=True);p.add_argument('--archive',type=Path);p.add_argument('--verify-signature',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--destination',type=Path,action='append',required=True)
+p.add_argument('--archive',type=Path)
+p.add_argument('--verify-signature',action='store_true')
+p.add_argument('--test-metadata',type=Path,help='Cargo test --no-run --message-format=json output')
+args=p.parse_args()
+if args.test_metadata:
+    # Cargo's test binary directory varies by toolchain. ConPTY loads next to the executable.
+    artifacts = map(json.loads, args.test_metadata.read_text(encoding='utf-8-sig').splitlines())
+    binaries = {
+        Path(item['executable']) for item in artifacts
+        if item.get('reason') == 'compiler-artifact' and item['target']['name'] == 'congminal'
+        and item['profile']['test'] and item.get('executable')
+    }
+    if len(binaries) != 1 or not next(iter(binaries)).is_file():
+        p.error('Expected one existing congminal test executable in Cargo output')
+    args.destination.append(binaries.pop().parent)
 manifest=json.loads((root/'ci/conpty-runtime.json').read_text())
 if args.archive: data=args.archive.read_bytes()
 else:

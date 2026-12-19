@@ -29,7 +29,11 @@ jobs:
         run: cargo fmt --check
       - name: Verified Microsoft ConPTY runtime
         if: runner.os == 'Windows'
-        run: python ci/fetch-conpty.py --verify-signature --destination target/debug/deps --destination target/release
+        shell: pwsh
+        run: |
+          cargo test --bin congminal --features sftp-preview --no-run --message-format=json > conpty-tests.json
+          if ($LASTEXITCODE -ne 0) { throw 'Compile ConPTY fixture failed' }
+          python ci/fetch-conpty.py --verify-signature --test-metadata conpty-tests.json --destination target/release
       - name: Clippy
         run: cargo clippy --all-targets --features sftp-preview -- -D warnings
       - name: Native private IPC and secret lifecycle

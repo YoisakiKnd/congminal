@@ -58,7 +58,11 @@ jobs:
 
       - name: Verified Microsoft ConPTY runtime
         if: runner.os == 'Windows'
-        run: python ci/fetch-conpty.py --verify-signature --destination target/debug/deps --destination target/release
+        shell: pwsh
+        run: |
+          cargo test --bin congminal --no-run --message-format=json > conpty-tests.json
+          if ($LASTEXITCODE -ne 0) { throw 'Compile ConPTY fixture failed' }
+          python ci/fetch-conpty.py --verify-signature --test-metadata conpty-tests.json --destination target/release
 
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
@@ -82,10 +86,7 @@ jobs:
       - name: ConPTY native resource cost
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          cargo test --no-run --message-format=json > target/conpty-tests.json
-          if ($LASTEXITCODE -ne 0) { throw 'Compile cost fixture failed' }
-          python ci/check-conpty-cost.py --metadata target/conpty-tests.json --output evidence/conpty-cost.json
+        run: python ci/check-conpty-cost.py --metadata conpty-tests.json --output evidence/conpty-cost.json
       - name: Upload ConPTY cost evidence
         if: always() && runner.os == 'Windows'
         uses: actions/upload-artifact@v6
