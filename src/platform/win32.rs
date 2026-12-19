@@ -140,6 +140,13 @@ const VK_F4: usize = 0x73;
 /// 键盘消息 lparam 的第 24 位：小键盘回车、右侧 Ctrl/Alt、小键盘除号等“增强键”
 const EXTENDED_KEY: isize = 0x0100_0000;
 
+#[link(name = "shell32")]
+unsafe extern "system" {
+    fn DragAcceptFiles(hwnd: Hwnd, accept: i32);
+    fn DragQueryFileW(drop: usize, index: u32, buf: *mut u16, length: u32) -> u32;
+    fn DragQueryPoint(drop: usize, point: *mut Point) -> i32;
+    fn DragFinish(drop: usize);
+}
 #[link(name = "user32")]
 unsafe extern "system" {
     fn RegisterClassExW(class: *const WndClassExW) -> u16;
@@ -172,6 +179,7 @@ unsafe extern "system" {
     fn ReleaseDC(hwnd: Hwnd, hdc: Hdc) -> i32;
     fn BeginPaint(hwnd: Hwnd, paint: *mut PaintStruct) -> Hdc;
     fn EndPaint(hwnd: Hwnd, paint: *const PaintStruct) -> i32;
+    fn SetCursor(cursor: isize) -> isize;
     fn LoadCursorW(instance: Hinstance, name: usize) -> isize;
     fn LoadImageW(instance: Hinstance, name: usize, kind: u32, cx: i32, cy: i32, flags: u32) -> isize;
     fn DestroyIcon(icon: isize) -> i32;
@@ -380,6 +388,7 @@ impl Window {
                 UnregisterClassW(class_name.as_ptr(), instance);
                 return Err("CreateWindowExW 失败".into());
             }
+            DragAcceptFiles(hwnd, 1);
             ShowWindow(hwnd, SW_SHOW);
             Ok(Window {
                 hwnd,
@@ -439,6 +448,20 @@ impl Window {
         let mut msg: Msg = unsafe { std::mem::zeroed() };
         loop {
             while let Some(event) = QUEUE.with(|q| q.borrow_mut().pop_front()) {
+                if let Event::MouseMove { x, y, .. } = &event {
+                    use super::Pointer;
+                    let id = match app.pointer(*x, *y) {
+                        Pointer::Arrow => IDC_ARROW,
+                        Pointer::Text => 32513,
+                        Pointer::Hand => 32649,
+                        Pointer::Across => 32644,
+                        Pointer::Down => 32645,
+                    };
+                    // SAFETY: 系统共享光标由 user32 管理，切换时不销毁句柄。
+                    unsafe {
+                        SetCursor(LoadCursorW(0, id));
+                    }
+                }
                 if !app.event(event) {
                     return;
                 }
@@ -496,9 +519,16 @@ impl Window {
                 }
                 // Ctrl+数字/符号在部分布局下不产生 WM_CHAR，先产生可配置快捷键事件。
                 // 在 TranslateMessage 前拦截，避免重复字符或抑制下一次正常输入。
-                if matches!(msg.message, WM_KEYDOWN | WM_SYSKEYDOWN) && matches!(msg.wparam, 0x30 | 0xBB | 0xBD) {
+                if matches!(msg.message, WM_KEYDOWN | WM_SYSKEYDOWN) {
                     let mods = current_mods();
-                    if mods.ctrl && !mods.alt {
+                    let symbol = !mods.alt && matches!(msg.wparam, 0x30 | 0xBB | 0xBD);
+                    let tab = mods.shift && !mods.alt && matches!(msg.wparam, 0x31..=0x38);
+                    // AltGr 仍由系统翻译，避免吞掉国际键盘的字符。
+                    let workspace = mods.shift
+                        && mods.alt
+                        && (unsafe { GetKeyState(0xA5) } >= 0)
+                        && matches!(msg.wparam, 0x41..=0x5A | 0xBB);
+                    if mods.ctrl && (symbol || tab || workspace) {
                         let code = unsafe { MapVirtualKeyW(msg.wparam as u32, 2) };
                         if let Some(c) = char::from_u32(code).filter(|c| !c.is_control()) {
                             push(Event::Key { key: Key::Char(c), mods });
@@ -658,6 +688,35 @@ impl Drop for Window {
 
 unsafe extern "system" fn wnd_proc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isize) -> isize {
     match msg {
+        // WM_DROPFILES。无论解码是否成功都交还系统句柄。
+        0x0233 => {
+            unsafe {
+                let count = DragQueryFileW(wparam, u32::MAX, std::ptr::null_mut(), 0);
+                let mut point = Point { x: 0, y: 0 };
+                if (1..=32).contains(&count) && DragQueryPoint(wparam, &mut point) != 0 {
+                    let mut paths = Vec::new();
+                    let mut buf = [0u16; 4097];
+                    for i in 0..count {
+                        let len = DragQueryFileW(wparam, i, std::ptr::null_mut(), 0);
+                        if len == 0
+                            || len >= buf.len() as u32
+                            || DragQueryFileW(wparam, i, buf.as_mut_ptr(), buf.len() as u32) != len
+                        {
+                            break;
+                        }
+                        let Ok(s) = String::from_utf16(&buf[..len as usize]) else {
+                            break;
+                        };
+                        paths.push(s);
+                    }
+                    if paths.len() == count as usize {
+                        push(Event::FilesDropped { paths, x: point.x as f64, y: point.y as f64 });
+                    }
+                }
+                DragFinish(wparam);
+            }
+            0
+        }
         WM_CLOSE => {
             push(Event::CloseRequested);
             0

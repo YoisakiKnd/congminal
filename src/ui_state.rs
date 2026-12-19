@@ -137,6 +137,10 @@ impl State {
                 }
                 if self.1 < 6 {
                     Ok(())
+                } else if self.1 >= 52
+                    && let Some((point, _)) = self.0.current()
+                {
+                    write!(f, "{} L{}:{}  ", self.0.status_display(), point.line.saturating_add(1), point.col + 1)
                 } else if self.1 < 20 {
                     f.write_str("找: ")
                 } else {

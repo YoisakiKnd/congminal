@@ -1,0 +1,144 @@
+before 1 WORKSPACE_INPUT p50=167ns p95=375ns p99=3042ns n=1000
+before 1 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=912 partial_us=25 canvases=5760000B
+before 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.16s
+final 1 WORKSPACE_INPUT p50=167ns p95=334ns p99=2292ns n=1000
+final 1 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=862 partial_us=21 canvases=5760000B
+final 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.14s
+final 2 WORKSPACE_INPUT p50=167ns p95=375ns p99=2500ns n=1000
+final 2 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=859 partial_us=21 canvases=5760000B
+final 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 2 WORKSPACE_INPUT p50=167ns p95=417ns p99=2833ns n=1000
+before 2 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=923 partial_us=25 canvases=5760000B
+before 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 3 WORKSPACE_INPUT p50=167ns p95=375ns p99=2708ns n=1000
+before 3 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=914 partial_us=25 canvases=5760000B
+before 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+final 3 WORKSPACE_INPUT p50=167ns p95=416ns p99=2166ns n=1000
+final 3 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=849 partial_us=21 canvases=5760000B
+final 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 4 WORKSPACE_INPUT p50=167ns p95=375ns p99=2542ns n=1000
+final 4 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=859 partial_us=22 canvases=5760000B
+final 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 4 WORKSPACE_INPUT p50=167ns p95=417ns p99=4250ns n=1000
+before 4 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=916 partial_us=25 canvases=5760000B
+before 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 5 WORKSPACE_INPUT p50=167ns p95=375ns p99=2958ns n=1000
+before 5 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=913 partial_us=25 canvases=5760000B
+before 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 5 WORKSPACE_INPUT p50=167ns p95=417ns p99=2792ns n=1000
+final 5 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=849 partial_us=21 canvases=5760000B
+final 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 6 WORKSPACE_INPUT p50=167ns p95=875ns p99=5667ns n=1000
+final 6 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=853 partial_us=21 canvases=5760000B
+final 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 6 WORKSPACE_INPUT p50=167ns p95=375ns p99=2666ns n=1000
+before 6 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=909 partial_us=26 canvases=5760000B
+before 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 7 WORKSPACE_INPUT p50=167ns p95=334ns p99=2625ns n=1000
+before 7 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=908 partial_us=25 canvases=5760000B
+before 7 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 7 WORKSPACE_INPUT p50=167ns p95=417ns p99=4667ns n=1000
+final 7 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=857 partial_us=21 canvases=5760000B
+final 7 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 8 WORKSPACE_INPUT p50=167ns p95=1125ns p99=6834ns n=1000
+final 8 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=846 partial_us=21 canvases=5760000B
+final 8 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 8 WORKSPACE_INPUT p50=167ns p95=375ns p99=4500ns n=1000
+before 8 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=912 partial_us=25 canvases=5760000B
+before 8 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 9 WORKSPACE_INPUT p50=167ns p95=334ns p99=2791ns n=1000
+before 9 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=925 partial_us=25 canvases=5760000B
+before 9 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 9 WORKSPACE_INPUT p50=167ns p95=458ns p99=2500ns n=1000
+final 9 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=868 partial_us=22 canvases=5760000B
+final 9 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 10 WORKSPACE_INPUT p50=167ns p95=1125ns p99=4792ns n=1000
+final 10 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=883 partial_us=21 canvases=5760000B
+final 10 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 10 WORKSPACE_INPUT p50=167ns p95=417ns p99=2458ns n=1000
+before 10 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=933 partial_us=26 canvases=5760000B
+before 10 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 11 WORKSPACE_INPUT p50=167ns p95=500ns p99=5167ns n=1000
+before 11 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=931 partial_us=25 canvases=5760000B
+before 11 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+final 11 WORKSPACE_INPUT p50=167ns p95=416ns p99=2667ns n=1000
+final 11 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=851 partial_us=21 canvases=5760000B
+final 11 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 12 WORKSPACE_INPUT p50=167ns p95=416ns p99=2791ns n=1000
+final 12 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=851 partial_us=21 canvases=5760000B
+final 12 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 12 WORKSPACE_INPUT p50=167ns p95=417ns p99=2625ns n=1000
+before 12 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=913 partial_us=25 canvases=5760000B
+before 12 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 13 WORKSPACE_INPUT p50=167ns p95=375ns p99=3500ns n=1000
+before 13 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=920 partial_us=25 canvases=5760000B
+before 13 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+final 13 WORKSPACE_INPUT p50=167ns p95=375ns p99=2625ns n=1000
+final 13 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=852 partial_us=21 canvases=5760000B
+final 13 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 14 WORKSPACE_INPUT p50=167ns p95=375ns p99=2333ns n=1000
+final 14 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=861 partial_us=22 canvases=5760000B
+final 14 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 14 WORKSPACE_INPUT p50=167ns p95=458ns p99=3959ns n=1000
+before 14 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=906 partial_us=25 canvases=5760000B
+before 14 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 15 WORKSPACE_INPUT p50=167ns p95=375ns p99=2875ns n=1000
+before 15 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=919 partial_us=25 canvases=5760000B
+before 15 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 15 WORKSPACE_INPUT p50=167ns p95=792ns p99=5750ns n=1000
+final 15 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=860 partial_us=22 canvases=5760000B
+final 15 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 16 WORKSPACE_INPUT p50=167ns p95=583ns p99=6333ns n=1000
+final 16 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=866 partial_us=21 canvases=5760000B
+final 16 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 16 WORKSPACE_INPUT p50=167ns p95=375ns p99=3667ns n=1000
+before 16 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=911 partial_us=25 canvases=5760000B
+before 16 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 17 WORKSPACE_INPUT p50=167ns p95=375ns p99=2750ns n=1000
+before 17 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=919 partial_us=25 canvases=5760000B
+before 17 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 17 WORKSPACE_INPUT p50=167ns p95=417ns p99=4125ns n=1000
+final 17 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=856 partial_us=22 canvases=5760000B
+final 17 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 18 WORKSPACE_INPUT p50=167ns p95=417ns p99=2583ns n=1000
+final 18 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=854 partial_us=21 canvases=5760000B
+final 18 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 18 WORKSPACE_INPUT p50=167ns p95=417ns p99=3041ns n=1000
+before 18 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=908 partial_us=25 canvases=5760000B
+before 18 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 19 WORKSPACE_INPUT p50=167ns p95=417ns p99=2667ns n=1000
+before 19 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=903 partial_us=25 canvases=5760000B
+before 19 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 19 WORKSPACE_INPUT p50=167ns p95=333ns p99=2500ns n=1000
+final 19 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=854 partial_us=21 canvases=5760000B
+final 19 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 20 WORKSPACE_INPUT p50=167ns p95=541ns p99=4917ns n=1000
+final 20 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=1215 partial_us=27 canvases=5760000B
+final 20 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.17s
+before 20 WORKSPACE_INPUT p50=167ns p95=416ns p99=2875ns n=1000
+before 20 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=920 partial_us=26 canvases=5760000B
+before 20 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 21 WORKSPACE_INPUT p50=167ns p95=417ns p99=3500ns n=1000
+before 21 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=922 partial_us=25 canvases=5760000B
+before 21 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 21 WORKSPACE_INPUT p50=167ns p95=375ns p99=3542ns n=1000
+final 21 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=861 partial_us=21 canvases=5760000B
+final 21 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 22 WORKSPACE_INPUT p50=167ns p95=500ns p99=2834ns n=1000
+final 22 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=847 partial_us=22 canvases=5760000B
+final 22 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 22 WORKSPACE_INPUT p50=167ns p95=458ns p99=2708ns n=1000
+before 22 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=915 partial_us=26 canvases=5760000B
+before 22 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+before 23 WORKSPACE_INPUT p50=167ns p95=416ns p99=2709ns n=1000
+before 23 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=920 partial_us=25 canvases=5760000B
+before 23 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s
+final 23 WORKSPACE_INPUT p50=167ns p95=417ns p99=2667ns n=1000
+final 23 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=865 partial_us=21 canvases=5760000B
+final 23 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 24 WORKSPACE_INPUT p50=167ns p95=375ns p99=2500ns n=1000
+final 24 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=865 partial_us=21 canvases=5760000B
+final 24 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+before 24 WORKSPACE_INPUT p50=167ns p95=416ns p99=2584ns n=1000
+before 24 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=901 partial_us=25 canvases=5760000B
+before 24 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.13s

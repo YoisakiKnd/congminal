@@ -1,0 +1,68 @@
+test git::tests::large_repository_status_and_diff_cost ... ignored
+test graphics::native_tests::graphics_wire_child ... ignored, only launched by native_pty_graphics_roundtrip; generated data, no user shell/config
+test graphics::native_tests::native_pty_graphics_roundtrip ... ignored, real native PTY/ConPTY; explicit CI invocation, no desktop required
+test graphics::native_tests::real_picker_without_forced_console_modes ... ignored, requires the separately built real ratatui-image fixture, no user configuration
+test integration_tests::bench_input_dispatch ... ignored, 手动性能基线：1000 个按键，计量处理至入队，不包含原生显示/PTY echo 延迟
+test integration_tests::stress_commands_and_notifications ... ignored, 手动 M3 命令/通知/复制/重排资源压力；CONGMINAL_STRESS_SECS 控制时长
+test integration_tests::stress_search_and_links ... ignored, 手动连续搜索/取消/链接压力；CONGMINAL_STRESS_SECS 可调整时长
+test local_directory::isolated::tests::actual_helper_preserves_metadata_matches_direct_reader_and_five_paired_costs ... ignored, requires explicitly built production binary in CONGMINAL_DIRECTORY_HELPER; real private filesystem/process test
+test local_directory::isolated::tests::isolated_directory_batch_cost ... ignored, isolated process/RSS cost fixture; selected by tools/check_local_directory.py
+test monitor::disk::native_acceptance::current_host_has_a_complete_writable_volume_result ... ignored, requires a local writable test volume with available space; run explicitly
+test monitor::monitor_tests::monitor_sample_cost ... ignored
+test monitor::native::tests::repeated_native_reads_release_each_mach_send_right ... ignored, process-global Mach refs; run alone to avoid other native samplers
+test perf_bench::benchmarks ... ignored
+test platform::macos::metal::tests::metal_replay_matches_cpu_within_one_per_channel ... ignored, 需要 Metal 设备
+test render::bench::bench_full_frame ... ignored
+test render::chrome::tests::warmed_sidebar_paint_cost_and_resource_stability ... ignored, manual release-mode sidebar paint measurement; no timing threshold
+test resolve::parent::tests::real_helper_resolution_and_cost_are_bounded_and_release_credit ... ignored, 真实同程序 DNS 辅助进程与同负载成本，仅 localhost；由隔离工具调用
+test runtime::tests::unconfirmed_join_keeps_fee_and_fails_closed_in_an_isolated_process ... ignored, unconfirmed native join intentionally retains its funded record until this isolated test process exits
+test search::tests::bench_search_history ... ignored, 手动 64 MiB 历史搜索/切片开销
+test sftp::executor::cost::isolated_executor_idle_and_caller_cost ... ignored, tools/check_sftp_executor.py：实际System分配器、固定线程空闲采样和非GUI微诊断
+test sftp::interoperability::local_subsystem_channel_lists_raw_names_and_streams_binary_data ... ignored, 本地 sftp-server：通道关联、原名字节及目录模型，无 SSH/网络
+test sftp::interoperability::local_subsystem_creates_a_directory_tree_and_tolerates_existing_ones ... ignored, 本地sftp-server：建目录/重命名/删除的协议互操作；无SSH/网络，文件都在临时目录
+test sftp::interoperability::local_subsystem_creates_renames_and_removes_entries ... ignored, 本地sftp-server：建目录/重命名/删除的协议互操作；无SSH/网络，文件都在临时目录
+test sftp::interoperability::local_subsystem_plans_a_directory_tree ... ignored, 本地sftp-server：批量预览枚举整棵树；无SSH/网络
+test sftp::interoperability::local_subsystem_reads_writes_lists_and_commits_only_explicit_files ... ignored, 本地 sftp-server 协议互操作；仅标准输入/输出，无 SSH/网络，所有文件在临时目录
+test sftp::interoperability::local_subsystem_removes_a_whole_tree_and_tolerates_missing_entries ... ignored, 本地sftp-server：递归删除的协议互操作；无SSH/网络，文件都在临时目录
+test sftp::interoperability::local_subsystem_resumes_an_interrupted_upload ... ignored, 本地sftp-server：断点续传保留已写内容；无SSH/网络
+test sftp::interoperability::local_subsystem_sorts_directory_entries_the_way_the_panel_asks ... ignored, 本地sftp-server：目录排序（名称/大小/时间）的协议互操作；无SSH/网络，文件都在临时目录
+test sftp::interoperability::local_subsystem_streams_beyond_packet_budget_without_whole_file_buffers ... ignored, 本地子系统流式大文件，32 MiB 文件/8 MiB 包额度；无网络，仅临时文件
+test sftp::interoperability::local_subsystem_transfer_operations_commit_after_ack_and_keep_partial_files ... ignored, 本地子系统：32 MiB 流式操作、短写、临时提交及失败保留，无 SSH/网络
+test sftp::interoperability::local_subsystem_verified_source_and_atomic_destination_stream_beyond_budget ... ignored, 本地sftp-server：32MiB源核对、本地私有暂存/原子提交和失败保留；无SSH/网络
+test sftp::local_transfer::tests::isolated_local_publish_cost ... ignored, tools/check_local_transfer.py：同32MiB顺序写/同步/不覆盖发布的组件成本，无SSH/窗口
+test sftp::openssh::authenticated::benchmark::identical_encrypted_authentication_and_data_workload_measures_incremental_ipc_cost ... ignored, tools/check_auth_cost.py：隔离服务器、固定假答案基线、五组交替成本，不是 GUI 验收
+test sftp::openssh::authenticated::tests::failed_endpoint_removal_is_not_hidden_by_invalid_source_or_drop_retry ... FAILED
+test sftp::openssh::authenticated::tests::isolated_authenticated_subsystem_uses_worker_front_and_closes_stage_after_version ... ignored, 生成密钥/配置和回环 sshd、显式 helper；不使用用户 SSH 数据
+test sftp::openssh::authenticated::tests::source_generation_is_checked_before_process_launch ... FAILED
+test sftp::openssh::benchmark::identical_protocol_workload_compares_blocking_and_bounded_pipes ... ignored, release，同服务器五轮交替；由 tools/check_sftp_adapter.py 提供隔离环境及总超时
+test sftp::openssh::benchmark::synchronized_launch_guard_wait_is_measured_without_network ... ignored, 100 次真实 ssh -V 启动与新窗格使用的创建锁争用；不代表 GUI 输入到呈现
+test sftp::openssh::tests::isolated_subsystem_streams_lists_and_releases_after_faults ... ignored, 隔离回环 sshd、临时配置/密钥；不使用用户 SSH 文件
+test sftp::service::cost::identical_file_jobs_compare_direct_execution_with_bounded_pool ... ignored, tools/check_sftp_service_cost.py：同32MiB双向任务/加密密钥/报告/清理，System分配器
+test sftp::service::soak_tests::isolated_repeated_service_lifecycle_keeps_credit_and_handles_bounded ... ignored, 30 分钟真实 OpenSSH 重复生命周期；tools/check_auth_parent.py --soak，使用生成的隔离密钥
+test sftp::service::tests::isolated_executor_authenticates_lists_and_joins_before_releasing_parent_credit ... ignored, 真实有界任务层/helper/OpenSSH；只用工具生成的隔离回环配置和凭据
+test sftp::service::tests::isolated_executor_transfers_files_with_publication_reports_and_confirmed_shutdown ... ignored, 真实Service流式上传/下载及故障；仅tools/check_auth_parent.py生成的隔离回环环境
+test sftp::transfer_state::cost::isolated_coalesced_progress_cost ... ignored, tools/check_transfer_state.py：实际System分配器的固定槽增量微诊断，无IO/窗口
+test shell::tests::bench_shell_marks_and_copy ... ignored
+test ssh::auth::ipc::tests::extra_bytes_wrong_capability_expired_partial_frame_and_cancel_fail_closed ... FAILED
+test ssh::auth::ipc::tests::two_slots_and_attempt_cap_bound_backlog_and_pool_identity_is_enforced ... FAILED
+test ssh::auth::ipc::tests::worker_tick_moves_maximum_answer_and_notice_without_threads_or_extra_slots ... FAILED
+test ssh::auth::ticket::tests::insecure_symlink_special_and_wrong_length_tickets_are_rejected ... FAILED
+test ssh::auth::ticket::tests::private_endpoint_roundtrip_cancellation_and_cleanup_return_all_credit ... FAILED
+test ssh::settings::tests::real_openssh_expansion_preserves_paths_and_flags_unhandled_changes ... ignored, 隔离工具提供真实 OpenSSH -G 的 Include/Match/ProxyJump 展开结果
+test term::reflow::stream::tests::bench_stream_soft_slices ... ignored, 手动流式步进成本，不代表 UI 已跨 tick 调度
+test term::regression::bench_parser ... ignored, 手动性能基线：cargo test --release bench_parser -- --ignored --nocapture
+test term::workspace_reflow_bench::bench_reflow_workspace_history ... ignored, 手动 64MiB 历史重排前后对照
+test workspace::remote_files::entry::tests::isolated_preview_entry_lists_uploads_downloads_and_joins ... ignored, 隔离回环预览入口；软件绘制与显式焦点，不代表原生窗口
+test workspace::remote_files::real_connection::isolated_workspace_routes_authentication_directory_navigation_and_confirmed_exit ... ignored, 隔离SSH/SFTP工作区路由；软件绘制/受保护输入，不代表原生窗口/IME
+test workspace::remote_files::transfer_tests::isolated_workspace_file_task_survives_directory_refresh_and_background_switch ... ignored, 隔离回环Workspace文件任务/前端暂存；无原生窗口和目标确认UI
+test workspace::tests::bench_layout_persistence ... ignored, 手动布局持久化输入/序列化/逐轮恢复成本
+test workspace::tests::bench_ui_resize ... ignored, 手动 UI 分片重排/真实 PTY 响应；CONGMINAL_UI_ROUNDS 控制轮数
+test workspace::tests::bench_workspace_input_and_composition ... ignored, 手动工作区入口输入/四窗格绘制成本
+test workspace::tests::ssh_native_isolated_interrupt_and_manual_reconnect ... ignored, 需隔离 SSH 服务的中断/恢复控制，由 check_ssh_transport.py 显式调用
+test workspace::tests::ssh_native_isolated_rejection_preserves_local_session ... ignored, 需隔离 SSH 工具及失败场景，仅由 check_ssh_transport.py 显式调用
+test workspace::tests::ssh_native_isolated_transport_reconnect_and_cleanup ... ignored, 需 CONGMINAL_TEST_SSH_PROGRAM 指定隔离回环 OpenSSH 包装程序；不使用用户 SSH 文件
+test workspace::tests::stress_workspace_sessions ... ignored, 手动 4 窗格切换/重排/重复启停资源压力；CONGMINAL_STRESS_SECS 控制时长
+test result: FAILED. 960 passed; 7 failed; 57 ignored; 0 measured; 0 filtered out; finished in 135.00s
+helper auth::ticket::tests::insecure_symlink_special_and_wrong_length_tickets_are_rejected ... FAILED
+helper auth::ticket::tests::private_endpoint_roundtrip_cancellation_and_cleanup_return_all_credit ... FAILED
+helper result: FAILED. 19 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

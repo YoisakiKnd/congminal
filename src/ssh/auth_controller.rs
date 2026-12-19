@@ -405,6 +405,7 @@ impl Controller {
                 Ok(None)
             }
             Event::Occluded(_)
+            | Event::FilesDropped { .. }
             | Event::Key { .. }
             | Event::Copy
             | Event::PasteRequest

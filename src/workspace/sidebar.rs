@@ -26,12 +26,8 @@ impl Toolbar {
 }
 
 impl Workspace {
-    pub(super) fn tab_width(&self) -> usize {
-        (self.width / self.tabs.len().max(1)).min((240.0 * self.driver.scale) as usize).max(1)
-    }
-
     pub(super) fn sidebar_widths(&self, left: bool, right: bool, lp: usize, rp: usize) -> (usize, usize) {
-        let cw = self.driver.renderer.cell_size().0.max(1);
+        let cw = self.driver.renderer.panel_cell().0.max(1);
         let minimum = self.minimum().0.min(self.width);
         let reserved = (40 * cw).min(self.width / 2).max(minimum);
         let room = self.width.saturating_sub(reserved + DIVIDER * (usize::from(left) + usize::from(right)));
@@ -77,7 +73,7 @@ impl Workspace {
 
     /// Bounded word wrapping without a layout vector or strings per paint.
     pub(super) fn panel_paragraph(&mut self, r: Rect, h: usize, first: usize, max: usize, text: &str) {
-        let cw = self.driver.renderer.cell_size().0.max(1);
+        let cw = self.driver.renderer.panel_cell().0.max(1);
         let limit = (r.w / cw).saturating_sub(2).max(1);
         let mut row = first;
         for paragraph in text.lines().take(8) {
@@ -132,7 +128,7 @@ impl Workspace {
         self.panel_line(r, h, 1, "重新读取配置", Style::Button { enabled: true, primary: false });
         self.panel_line(r, h, 3, "远程连接", Style::Heading);
         self.panel_paragraph(r, h, 5, 3, "添加 SSH 配置档，\n保存后重新读取。");
-        if r.w / self.driver.renderer.cell_size().0.max(1) >= 21 {
+        if r.w / self.driver.renderer.panel_cell().0.max(1) >= 21 {
             self.panel_line(r, h, 9, "[connections.dev]", Style::Text);
             self.panel_line(r, h, 10, "kind = \"ssh\"", Style::Muted);
             self.panel_line(r, h, 11, "host = \"my-server\"", Style::Muted);
@@ -148,7 +144,7 @@ impl Workspace {
             self.driver.config_changed.store(true, std::sync::atomic::Ordering::Release);
             self.notice("正在重新读取连接配置");
         } else if row == COPY_EXAMPLE_ROW
-            && (row + 1) * self.driver.renderer.cell_size().1 <= self.left_rect.h
+            && (row + 1) * self.driver.renderer.panel_cell().1 <= self.left_rect.h
             && self.driver.begin_copy()
         {
             let text = crate::platform::CopyText::copy(CONNECTION_EXAMPLE, &crate::resources::current())

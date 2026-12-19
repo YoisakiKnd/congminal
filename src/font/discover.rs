@@ -127,6 +127,26 @@ impl Catalog {
         self.faces.data.push(face);
         true
     }
+    /// 保留界面字体可能用到的少数记录，沿用原发现顺序和额度。超限时仍可按需重扫。
+    pub(super) fn panel_subset(&self) -> Option<Self> {
+        if self.limited {
+            return None;
+        }
+        let mut result = Self::new(self.faces.memory.budget());
+        for face in self.iter() {
+            let keep = face.folded.iter().any(|name| {
+                super::PLATFORM_MONO
+                    .iter()
+                    .chain(super::FALLBACK)
+                    .chain(super::EMOJI)
+                    .any(|candidate| name.eq_ignore_ascii_case(candidate))
+            });
+            if keep && (result.len() >= 64 || !result.push(face.clone()) || result.retained > 256 * 1024) {
+                return None;
+            }
+        }
+        Some(result)
+    }
     pub fn matching(&self, name: &str) -> Self {
         let pool = self.faces.memory.budget();
         let mut result = Self::new(pool);

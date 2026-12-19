@@ -19,7 +19,9 @@ def main():
    builds={};prefix=['rustup','run',args.toolchain] if args.toolchain else [];result['rustc']=run(prefix+['rustc','-Vv'],root,15)
    for cohort,source in [('before',args.baseline),('after',root)]:
     q=Path(temporary)/cohort;q.mkdir();project(source,q);text=(q/'src/main.rs').read_text()
-    assert ('let mut config = self.config.clone();' in text and 'try_submit(config)' in text) if cohort=='before' else ('let font = self.effective_font();' in text and 'try_submit(font)' in text)
+    settings=q/'src/app/settings.rs'
+    font_source=settings.read_text() if settings.exists() else text
+    assert ('let mut config = self.config.clone();' in text and 'try_submit(config)' in text) if cohort=='before' else ('let font = self.effective_font();' in font_source and 'try_submit(font)' in font_source)
     case=fixture.read_text();a=result['adapters'][cohort]
     for token,k in [('REQUEST_TYPE','request_type'),('REQUEST_BODY','request_body'),('FONT_BODY','font_body')]:case=case.replace('/* '+token+' */',a[k])
     if args.allocation:

@@ -300,7 +300,7 @@ impl Workspace {
             Event::Scroll { delta, .. } => {
                 let n = match delta {
                     ScrollDelta::Lines(n) => n,
-                    ScrollDelta::Pixels(n) => n / self.driver.renderer.cell_size().1 as f64,
+                    ScrollDelta::Pixels(n) => n / self.driver.renderer.panel_cell().1 as f64,
                 };
                 if n.is_finite() {
                     p.scroll = (p.scroll - n.clamp(-512., 512.)).clamp(-512., 512.);
@@ -330,9 +330,11 @@ impl Workspace {
         None
     }
     pub(super) fn local_picker_paint(&mut self) -> bool {
-        let Some(f) = self.sftp.as_mut().and_then(|s| s.paths_form.as_mut()) else { return false };
+        let Some(state) = self.sftp.as_mut() else { return false };
+        let Some(f) = state.paths_form.as_mut() else { return false };
+        let remote = state.view.as_ref().and_then(|v| v.snapshot_for(&f.binding));
         let bounds = Workspace::authentication_bounds(&self.frame, &self.driver.renderer);
-        let (cw, ch) = self.driver.renderer.cell_size();
+        let (cw, ch) = self.driver.renderer.panel_cell();
         let [x, y, w, h] = bounds;
         if f.bounds != bounds || f.generation != self.driver.renderer.generation() {
             f.bounds = bounds;
@@ -352,12 +354,47 @@ impl Workspace {
             self.driver.renderer.chrome(&mut self.frame, bounds, "请扩大窗口以选择本地文件", false);
             return true;
         }
-        self.driver.renderer.chrome(
-            &mut self.frame,
-            [x, y, w, ch],
-            "本地上传源 · 选择目录进入，选择普通文件后确认",
-            false,
-        );
+        // 右列只读，复用同一认证代次的已加载目录，不触发第二次远端请求。
+        let paired = remote.filter(|_| w >= 72 * cw);
+        let w = if let Some(listing) = paired {
+            let split = w / 2;
+            let right = x + split + cw;
+            let width = w - split - cw;
+            let cols = width / cw.max(1);
+            let mut draw = |row: usize, line: &str, active: bool| {
+                self.driver.renderer.chrome(
+                    &mut self.frame,
+                    [right, y + row * ch, width, ch],
+                    &crate::term::clip(line, cols),
+                    active,
+                );
+            };
+            draw(0, "远端目录快照 · 只读", false);
+            draw(1, &crate::term::clip_tail(listing.path.label(), cols), false);
+            let selected = p.selected.and_then(|i| p.listing()?.entries.get(i));
+            let rows = h / ch - 4;
+            let same = selected
+                .and_then(|source| listing.entries.iter().position(|e| source.name.as_encoded_bytes() == e.name));
+            draw(
+                3,
+                if same.is_some() {
+                    "存在同名项 · 请核对目标"
+                } else if listing.incomplete {
+                    "列表不完整"
+                } else {
+                    "提交时将重新检查目标"
+                },
+                same.is_some(),
+            );
+            let first = same.unwrap_or(0).saturating_sub(rows / 2);
+            for (i, e) in listing.entries.iter().enumerate().skip(first).take(rows) {
+                draw(i - first + 4, &e.label, same == Some(i))
+            }
+            split
+        } else {
+            w
+        };
+        self.driver.renderer.chrome(&mut self.frame, [x, y, w, ch], "本地上传源 · 选择文件后确认", false);
         self.driver.renderer.chrome(&mut self.frame, [x, y + ch, w, ch], p.directory.label(), false);
         for (i, (action, label)) in [
             (Action::Back, "[返回]"),

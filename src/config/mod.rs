@@ -45,6 +45,11 @@ pub struct Config {
     pub sftp: sftp::Settings,
     /// 布局持久化在下次启动生效；默认关闭，不增加单终端的 I/O 或线程。
     pub restore_layout: bool,
+    pub inherit_split_directory: bool,
+    pub inherit_tab_directory: bool,
+    pub project_directories: bool,
+    pub project_names: bool,
+    pub project_start: Option<(String, String)>,
     pub memory: MemoryConfig,
     pub cursor_shape: CursorShape,
     /// 光标闪烁。默认关：静止界面不持续重绘，需要时再打开。
@@ -185,6 +190,11 @@ impl Default for Config {
             #[cfg(any(test, feature = "sftp"))]
             sftp: sftp::Settings::default(),
             restore_layout: false,
+            inherit_split_directory: true,
+            inherit_tab_directory: false,
+            project_directories: false,
+            project_names: false,
+            project_start: None,
             memory: MemoryConfig::default(),
             cursor_shape: CursorShape::Block,
             cursor_blink: false,
@@ -202,12 +212,12 @@ impl Default for Config {
 impl Default for Colors {
     fn default() -> Self {
         Self {
-            foreground: 0xD8D8D8,
-            background: 0x1E1E1E,
-            cursor: 0xE0E0E0,
-            cursor_text: 0x1E1E1E,
-            selection_background: 0x264F78,
-            preedit_background: 0x3A3D41,
+            foreground: 0xDCE3ED,
+            background: 0x171B22,
+            cursor: 0xB7D8FF,
+            cursor_text: 0x171B22,
+            selection_background: 0x304B67,
+            preedit_background: 0x283647,
             bold_is_bright: true,
             palette: xterm_palette(),
         }
@@ -220,7 +230,18 @@ const SCHEMA: &[(&str, &[&str])] = &[
     ("keybindings", &[]),
     ("font", &["family", "size", "line-height", "ligatures"]),
     ("window", &["columns", "rows", "padding", "renderer"]),
-    ("workspace", &["restore-layout"]),
+    (
+        "workspace",
+        &[
+            "restore-layout",
+            "inherit-split-directory",
+            "inherit-tab-directory",
+            "project-directories",
+            "project-names",
+            "trusted-project",
+            "startup-profile",
+        ],
+    ),
     ("git", &["enabled", "program", "refresh-seconds", "timeout-seconds", "max-files", "diff-mib"]),
     ("ssh", &["program", "config-file"]),
     (
@@ -370,6 +391,15 @@ impl Config {
             Some(Value::String(s)) if s == "auto" => config.window.renderer = RendererChoice::Auto,
             Some(_) => r.warn("window", "renderer", "可以是 \"cpu\"、\"gpu\"、\"auto\"".into()),
         }
+        if let Some(enabled) = r.boolean("workspace", "inherit-split-directory") {
+            config.inherit_split_directory = enabled;
+        }
+        if let Some(enabled) = r.boolean("workspace", "inherit-tab-directory") {
+            config.inherit_tab_directory = enabled;
+        }
+        config.project_start = r.string("workspace", "trusted-project").zip(r.string("workspace", "startup-profile"));
+        config.project_names = r.boolean("workspace", "project-names").unwrap_or(false);
+        config.project_directories = r.boolean("workspace", "project-directories").unwrap_or(false);
         if let Some(enabled) = r.boolean("workspace", "restore-layout") {
             config.restore_layout = enabled;
         }
@@ -734,8 +764,8 @@ fn xterm_palette() -> [u32; 256] {
     let rgb = |r: u32, g: u32, b: u32| r << 16 | g << 8 | b;
     let mut palette = [0; 256];
     palette[..16].copy_from_slice(&[
-        0x000000, 0xCD3131, 0x0DBC79, 0xE5E510, 0x2472C8, 0xBC3FBC, 0x11A8CD, 0xE5E5E5, //
-        0x666666, 0xF14C4C, 0x23D18B, 0xF5F543, 0x3B8EEA, 0xD670D6, 0x29B8DB, 0xFFFFFF,
+        0x101318, 0xF47783, 0x79CE9A, 0xE5BD74, 0x82AEFA, 0xCB9DEA, 0x66C9CD, 0xDCE3ED, //
+        0x818D9E, 0xFFA4A8, 0x9AE5B5, 0xF5D69B, 0xA3C6FF, 0xDFBAFF, 0x93E4E6, 0xF7F9FC,
     ]);
     let level = |v: usize| if v == 0 { 0 } else { (55 + v * 40) as u32 };
     for i in 0..216 {
@@ -1028,7 +1058,7 @@ option-as-alt = "left"
         assert_eq!(config.window.renderer, RendererChoice::Auto);
         assert_eq!(config.colors.background, 0x000000);
         assert_eq!(config.colors.palette[0], 0x111111);
-        assert_eq!(config.colors.palette[1], 0xCD3131);
+        assert_eq!(config.colors.palette[1], 0xF47783);
         assert_eq!(config.cursor_shape, CursorShape::Bar);
         assert_eq!(config.shell.program.as_deref(), Some("/bin/zsh"));
         assert_eq!(config.shell.args, ["-l"]);

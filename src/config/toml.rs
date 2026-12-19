@@ -88,7 +88,57 @@ pub fn parse(text: &str) -> Result<Table, Error> {
     // Windows 的记事本保存 UTF-8 时可能在开头加 BOM
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut parser = Parser { chars: text.chars().collect(), pos: 0, line: 1, depth: 0, items: 0 };
-    parser.document().map_err(|message| Error { line: parser.line, message })
+    parser.document(|_, _, _| {}).map_err(|message| Error { line: parser.line, message })
+}
+
+/// 复用解析器定位单个值，字符偏移包含原注释、引号和换行。拒绝无法无损替换的写法。
+pub(crate) fn edit(text: &str, section: &[&str], key: &str, value: &str) -> Result<String, String> {
+    parse(text).map_err(|e| e.to_string())?;
+    let bom = if text.starts_with('\u{feff}') { "\u{feff}" } else { "" };
+    let mut parser = Parser { chars: text[bom.len()..].chars().collect(), pos: 0, line: 1, depth: 0, items: 0 };
+    let mut header = None;
+    let mut range = None;
+    parser.document(|table, keys, span| {
+        if keys.is_empty() && table == section {
+            header = Some(span.end)
+        }
+        if table.iter().chain(keys).map(String::as_str).eq(section.iter().copied().chain([key])) {
+            range = Some(span)
+        }
+    })?;
+    let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut chars = parser.chars;
+    if let Some(span) = range {
+        if chars[span.clone()].contains(&'\n') {
+            return Err("多行值请直接在 TOML 中修改，已保留原文件".into());
+        }
+        chars.splice(span, value.chars());
+    } else {
+        let i = header.unwrap_or(chars.len());
+        let mut add = String::new();
+        if i > 0 && chars[i - 1] != '\n' {
+            add.push_str(eol)
+        }
+        if header.is_none() {
+            let path = section
+                .iter()
+                .map(|s| {
+                    if s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+                        s.to_string()
+                    } else {
+                        format!("{s:?}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(".");
+            add.push_str(&format!("[{path}]{eol}"));
+        }
+        add.push_str(&format!("{key} = {value}{eol}"));
+        chars.splice(i..i, add.chars());
+    }
+    let output = format!("{bom}{}", chars.into_iter().collect::<String>());
+    parse(&output).map_err(|e| e.to_string())?;
+    Ok(output)
 }
 
 struct Parser {
@@ -102,7 +152,7 @@ struct Parser {
 type Result2<T> = Result<T, String>;
 
 impl Parser {
-    fn document(&mut self) -> Result2<Table> {
+    fn document(&mut self, mut visit: impl FnMut(&[String], &[String], std::ops::Range<usize>)) -> Result2<Table> {
         let mut root = Table::default();
         let mut current: Vec<String> = Vec::new();
         // 用 [表头] 显式定义过的表，同一个表不能定义两次
@@ -131,6 +181,7 @@ impl Parser {
                         return Err(at_start(self, format!("表 [{}] 重复定义", path.join("."))));
                     }
                     root.subtable(&path).map_err(|e| at_start(self, e))?;
+                    visit(&path, &[], self.pos..self.pos);
                     defined.push(path.clone());
                     current = path;
                 }
@@ -139,7 +190,9 @@ impl Parser {
                     self.skip_spaces();
                     self.expect('=')?;
                     self.skip_spaces();
+                    let start = self.pos;
                     let value = self.value()?;
+                    visit(&current, &key, start..self.pos);
                     self.end_of_line()?;
                     let (last, parents) = key.split_last().expect("键至少有一段");
                     root.subtable(&current)

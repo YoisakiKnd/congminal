@@ -249,6 +249,15 @@ impl Fonts {
 
     /// `scale` 是屏幕缩放比例。`warn_missing`：用户自己指定了字体时，找不到要提示
     pub fn load(config: &FontConfig, scale: f64, warn_missing: bool) -> Fonts {
+        Self::load_from(config, scale, warn_missing, &mut Library::default())
+    }
+    pub(crate) fn window_fonts(config: &FontConfig, scale: f64, warn_missing: bool) -> (Fonts, PanelFaces) {
+        let mut library = Library::default();
+        let fonts = Self::load_from(config, scale, warn_missing, &mut library);
+        let faces = library.faces.as_ref().and_then(discover::Catalog::panel_subset);
+        (fonts, PanelFaces(faces))
+    }
+    fn load_from(config: &FontConfig, scale: f64, warn_missing: bool, library: &mut Library) -> Fonts {
         let scale = if scale.is_finite() { scale.clamp(0.25, 8.0) } else { 1.0 };
         let pixel_size = (config.size * scale as f32).clamp(4.0, 1600.0);
         let line_height = config.line_height;
@@ -256,7 +265,6 @@ impl Fonts {
         let requested = &config.families[..config.families.len().min(16)];
         let mut warnings = Warnings::new(&pool);
         warnings.incomplete = config.families.len() > requested.len();
-        let mut library = Library::default();
         let candidates = requested.iter().map(String::as_str).chain(PLATFORM_MONO.iter().copied());
         for (position, name) in candidates.enumerate() {
             let faces = library.find(name);
@@ -1112,6 +1120,15 @@ impl std::fmt::Display for LoadError {
 }
 fn load_face(info: &FaceInfo) -> Result<ttf::Face, LoadError> {
     ttf::Face::parse(mmap::map(&info.path).map_err(LoadError::File)?, info.index).map_err(LoadError::Face)
+}
+
+/// 首次进入工作区时消耗该快照，保留字号独立性且避免再次扫描系统目录。
+pub(crate) struct PanelFaces(Option<discover::Catalog>);
+impl PanelFaces {
+    pub(crate) fn load(&mut self, scale: f64) -> Fonts {
+        let config = FontConfig { families: Vec::new(), size: 14., line_height: 1.1, ligatures: false };
+        Fonts::load_from(&config, scale, false, &mut Library { faces: self.0.take(), limited: false })
+    }
 }
 
 /// 系统字体列表，第一次按名字查找时才扫描

@@ -85,9 +85,15 @@ impl Workspace {
             self.notice("当前会话不是 SSH 连接");
             return false;
         }
-        let rules = match &self.driver.config.connections[index].connection {
-            Connection::Ssh(ssh) => rules_of(&ssh.forwards),
-            _ => Vec::new(),
+        let rules = if let Some((owner, edited)) = &self.forwards_override
+            && *owner == index
+        {
+            rules_of(edited)
+        } else {
+            match &self.driver.config.connections[index].connection {
+                Connection::Ssh(ssh) => rules_of(&ssh.forwards),
+                _ => Vec::new(),
+            }
         };
         self.forwards = Some(Page::new(index, rules));
         self.chrome_dirty = true;
@@ -380,7 +386,7 @@ impl Workspace {
         if self.forwards.is_none() {
             return false;
         }
-        let narrow = r.w / 3 < 4 * self.driver.renderer.cell_size().0;
+        let narrow = r.w / 3 < 4 * self.driver.renderer.panel_cell().0;
         let labels = if narrow { LABELS_NARROW } else { LABELS };
         let slot = (r.w / labels.len()).max(1);
         for (index, label) in labels.iter().enumerate() {
@@ -646,5 +652,23 @@ mod tests {
         // 退格删一个字符。
         app.forwards_capture_key(Key::Backspace, Mods::default());
         assert_eq!(app.forwards.as_ref().unwrap().input.as_ref().unwrap().text.data.len(), SPEC_BYTES - 1);
+    }
+    #[test]
+    fn temporary_forwards_reopen_but_do_not_survive_config_replacement() {
+        let dir = crate::workspace::layout::TestDir::new();
+        let mut app = ssh_workspace(&fake_ssh(&dir.0));
+        assert!(app.open_forwards());
+        app.open_forward_input();
+        app.forwards_capture_text("D:1080");
+        app.submit_forward();
+        app.close_forwards();
+        assert!(app.open_forwards());
+        assert_eq!(app.forward_rules().len(), 2);
+        let path = dir.0.join("new.toml");
+        std::fs::write(&path, "[connections.other]\nkind='ssh'\nhost='other'").unwrap();
+        app.driver.config_path = Some(path);
+        app.driver.config_changed.store(true, std::sync::atomic::Ordering::Release);
+        assert!(app.tick());
+        assert!(app.forwards_override.is_none() && app.forwards.is_none());
     }
 }

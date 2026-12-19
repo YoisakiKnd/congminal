@@ -338,6 +338,8 @@ impl Window {
             let view: Id = msg![view, "initWithFrame:", rect => NSRect; Id];
             msg![window, "setContentView:", view => Id; ()];
             msg![view, "release"; ()];
+            let drag_types: Id = msg![class(c"NSArray"),"arrayWithObject:",nsstring("public.file-url")=>Id;Id];
+            msg![view,"registerForDraggedTypes:",drag_types=>Id;()];
             msg![view, "setWantsLayer:", 1i8 => i8; ()];
             msg![window, "makeFirstResponder:", view => Id; i8];
             // Cmd+Q、Dock 退出也先返回 Rust 事件循环，执行布局保存及 PTY 清理。
@@ -531,6 +533,18 @@ impl Window {
                     msg![self.app, "sendEvent:", event => Id; ()];
                 }
                 while let Some(e) = IME.with(|s| s.borrow_mut().events.pop_front()) {
+                    if let Event::MouseMove { x, y, .. } = &e {
+                        use super::Pointer;
+                        let class = class(c"NSCursor");
+                        let cursor: Id = match app.pointer(*x, *y) {
+                            Pointer::Arrow => msg![class,"arrowCursor";Id],
+                            Pointer::Text => msg![class,"IBeamCursor";Id],
+                            Pointer::Hand => msg![class,"pointingHandCursor";Id],
+                            Pointer::Across => msg![class,"resizeLeftRightCursor";Id],
+                            Pointer::Down => msg![class,"resizeUpDownCursor";Id],
+                        };
+                        msg![cursor,"set";()];
+                    }
                     if !protected_window::plain_event(self.view, e, app)
                         || !protected_window::sync(self.view, self.focused, app)
                     {
@@ -563,12 +577,6 @@ impl Window {
             }
             msg![self.app, "updateWindows"; ()];
 
-            // 关闭按钮会把窗口藏起来（不是最小化）
-            let visible: i8 = msg![self.window, "isVisible"; i8];
-            let minimized: i8 = msg![self.window, "isMiniaturized"; i8];
-            if visible == 0 && minimized == 0 && !app.event(Event::CloseRequested) {
-                return false;
-            }
             if !self.observe_visibility(app)
                 || !self.observe_focus(app)
                 || !protected_window::sync(self.view, self.focused, app)
@@ -714,7 +722,7 @@ unsafe fn key_events(event: Id, flags: usize) -> Vec<Event> {
     let mods = Mods {
         shift: flags & NS_SHIFT != 0,
         ctrl: flags & NS_CONTROL != 0,
-        alt: option_is_alt(flags),
+        alt: option_is_alt(flags) || (flags & NS_COMMAND != 0 && flags & NS_OPTION != 0),
         logo: flags & NS_COMMAND != 0,
     };
     unsafe {
@@ -848,6 +856,8 @@ unsafe fn register_view_class() -> Id {
         let cls = objc_allocateClassPair(class(c"NSView"), c"CongminalView".as_ptr(), 0);
         // 类型编码字符串描述参数类型：v=void c=BOOL @=对象 :=SEL Q=无符号整数 {...}=结构体 ^=指针
         let methods: &[(&CStr, *const c_void, &CStr)] = &[
+            (c"draggingEntered:", drag_entered as *const c_void, c"Q@:@"),
+            (c"performDragOperation:", drop_files as *const c_void, c"c@:@"),
             (c"acceptsFirstMouse:", accepts_first_mouse as *const c_void, c"c@:@"),
             (c"mouseDown:", mouse_down as *const c_void, c"v@:@"),
             (c"mouseDragged:", mouse_moved as *const c_void, c"v@:@"),
@@ -863,6 +873,7 @@ unsafe fn register_view_class() -> Id {
             (c"copy:", copy as *const c_void, c"v@:@"),
             (c"paste:", paste as *const c_void, c"v@:@"),
             (c"applicationShouldTerminate:", should_terminate as *const c_void, c"Q@:@"),
+            (c"windowShouldClose:", window_should_close as *const c_void, c"c@:@"),
             (c"resetCursorRects", reset_cursor_rects as *const c_void, c"v@:"),
             (c"acceptsFirstResponder", accepts_first_responder as *const c_void, c"c@:"),
             (c"keyDown:", key_down as *const c_void, c"v@:@"),
@@ -908,6 +919,13 @@ unsafe fn register_view_class() -> Id {
     }
 }
 
+// 先保留窗口，让用户能看到活动任务提示并取消。退出由 Rust 事件循环统一完成。
+extern "C" fn window_should_close(_: Id, _: Sel, _: Id) -> i8 {
+    defer_termination();
+    Waker.wake();
+    0
+}
+
 extern "C" fn should_terminate(_: Id, _: Sel, _: Id) -> usize {
     crate::term::trace(format_args!("收到系统退出请求，交由 Rust 关闭路径处理"));
     let reply = defer_termination();
@@ -933,6 +951,53 @@ fn wake_if_async() {
     }
 }
 
+extern "C" fn drag_entered(view: Id, _: Sel, _: Id) -> usize {
+    usize::from(!protected_window::managed(view))
+}
+extern "C" fn drop_files(view: Id, _: Sel, sender: Id) -> i8 {
+    if protected_window::managed(view) {
+        return 0;
+    }
+    // SAFETY: AppKit 在拖放回调期间持有 sender 和剪贴板，事件只保存有上限的路径副本。
+    unsafe {
+        let board: Id = msg![sender,"draggingPasteboard";Id];
+        let items: Id = msg![board,"pasteboardItems";Id];
+        let n: usize = msg![items,"count";usize];
+        if !(1..=32).contains(&n) {
+            return 0;
+        }
+        let mut paths = Vec::new();
+        for i in 0..n {
+            let item: Id = msg![items,"objectAtIndex:",i=>usize;Id];
+            let uri: Id = msg![item,"stringForType:",nsstring("public.file-url")=>Id;Id];
+            if uri.is_null() {
+                return 0;
+            }
+            let url: Id = msg![class(c"NSURL"),"URLWithString:",uri=>Id;Id];
+            if msg![url,"isFileURL";i8] == 0 {
+                return 0;
+            }
+            let host: Id = msg![url,"host";Id];
+            if !host.is_null() && !matches!(string_from(host, 256).as_deref(), Some("" | "localhost")) {
+                return 0;
+            }
+            let path: Id = msg![url,"path";Id];
+            let Some(path) = string_from(path, 4096) else {
+                return 0;
+            };
+            paths.push(path);
+        }
+        let point: NSPoint = msg![sender,"draggingLocation";NSPoint];
+        let window: Id = msg![view,"window";Id];
+        let scale: f64 = msg![window,"backingScaleFactor";f64];
+        push_event(Event::FilesDropped {
+            paths,
+            x: point.x * scale,
+            y: (view_frame(view).size.height - point.y) * scale,
+        });
+        1
+    }
+}
 extern "C" fn accepts_first_responder(_: Id, _: Sel) -> i8 {
     1
 }

@@ -637,14 +637,26 @@ impl Workspace {
             } else {
                 "CPU · 暂无读数".to_string()
             };
-            self.panel_line(r, h, 5, &cpu, Style::Text);
+            let thresholds = self.monitor.thresholds;
+            let metric_label = |name: String, metric: usize, value: f32| {
+                let threshold = thresholds[metric];
+                if threshold > 0 && value.is_finite() && value >= f32::from(threshold) {
+                    (format!("⚠ {name} · 阈值 {threshold}%"), Style::Warning)
+                } else {
+                    (name, Style::Text)
+                }
+            };
+            let (cpu, style) = metric_label(cpu, 0, raw.cpu);
+            self.panel_line(r, h, 5, &cpu, style);
             let memory = monitor::percent(raw.mem_used, raw.mem_total);
             let disk = monitor::percent(raw.disk_used, raw.disk_total);
             for (row, label, percent, used, total) in
                 [(8, "内存", memory, raw.mem_used, raw.mem_total), (12, "磁盘", disk, raw.disk_used, raw.disk_total)]
             {
                 let label = percent.map_or_else(|| format!("{label} · 暂无读数"), |value| format!("{label} {value}%"));
-                self.panel_line(r, h, row, &label, Style::Text);
+                let (label, style) =
+                    metric_label(label, if row == 8 { 1 } else { 2 }, percent.map_or(f32::NAN, f32::from));
+                self.panel_line(r, h, row, &label, style);
                 if total > 0 {
                     self.panel_line(
                         r,
@@ -667,7 +679,13 @@ impl Workspace {
                     1 => monitor::percent(sample.raw.mem_used, sample.raw.mem_total).map_or(f32::NAN, f32::from),
                     _ => monitor::percent(sample.raw.disk_used, sample.raw.disk_total).map_or(f32::NAN, f32::from),
                 });
-                self.driver.renderer.panel_spark(&mut self.frame, [r.x, r.y + row * h, r.w, h], values, history.len());
+                self.driver.renderer.panel_spark(
+                    &mut self.frame,
+                    [r.x, r.y + row * h, r.w, h],
+                    values,
+                    history.len(),
+                    thresholds[metric],
+                );
             }
             self.panel_line(r, h, 16, "网络", Style::Heading);
             match (raw.net_down, raw.net_up) {
@@ -710,7 +728,7 @@ impl Workspace {
             }
             return;
         }
-        let width = (r.w / self.driver.renderer.cell_size().0.max(1)).max(1);
+        let width = (r.w / self.driver.renderer.panel_cell().0.max(1)).max(1);
         let view = self.monitor.view(width);
         let third = r.w / 3;
         for (index, text) in view.buttons.iter().enumerate() {

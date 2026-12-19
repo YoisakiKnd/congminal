@@ -3,6 +3,38 @@
 mod state;
 use crate::{search::Range, term::char_width};
 pub(crate) use state::State;
+
+/// 工作区提交语义样式，绘制层根据当前主题解析颜色和边框。
+#[derive(Clone, Copy)]
+pub(crate) enum ChromeStyle {
+    Surface,
+    Text,
+    Muted,
+    Heading,
+    Row(bool),
+    Tab(bool),
+    Button { enabled: bool, primary: bool },
+    Footer,
+    Success,
+    Warning,
+    Error,
+    TabHover,
+}
+
+/// 侧栏与页签的有限列裁剪；预扫描至多 256 个显示字符，不为每次重绘创建字符串。
+pub(crate) fn chrome_text(text: &str, cells: usize) -> impl Iterator<Item = char> + '_ {
+    let visible = text.chars().filter(|c| !c.is_control()).take(256);
+    let ellipsis = (cells > 1 && visible.clone().map(char_width).sum::<usize>() > cells).then_some('…');
+    let limit = cells.saturating_sub(usize::from(ellipsis.is_some()));
+    let mut used = 0;
+    visible
+        .take_while(move |c| {
+            used += char_width(*c);
+            used <= limit
+        })
+        .chain(ellipsis)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum DecorationKind {
     Match,

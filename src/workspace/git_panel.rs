@@ -688,6 +688,19 @@ impl Panel {
                             let previous = self.selected.and_then(|index| {
                                 self.snapshot.as_ref()?.entries.get(index).map(|entry| entry.path.clone())
                             });
+                            // 刷新可能重排条目；冲突处理不能沿用原数组下标。
+                            if let Some(index) = self.resolve {
+                                self.resolve =
+                                    self.snapshot.as_ref().and_then(|s| s.entries.get(index)).and_then(|old| {
+                                        snapshot
+                                            .entries
+                                            .iter()
+                                            .position(|entry| entry.conflicted() && entry.path == old.path)
+                                    });
+                                if self.resolve.is_none() {
+                                    self.write_note = Some("冲突目标已变化，请重新选择".into())
+                                }
+                            }
                             self.version = Some(snapshot.version.clone());
                             self.error = None;
                             self.snapshot = Some(snapshot);
@@ -1513,6 +1526,17 @@ impl Panel {
                 .unwrap_or_default();
             headline.push(format!("解决冲突 › {label}"));
             headline.push(self.write_note.clone().unwrap_or_else(|| "选一侧写回工作区并标记已解决".into()));
+            content.extend(
+                [
+                    "我方 · Git 索引第 2 阶段",
+                    "对方 · Git 索引第 3 阶段",
+                    "变基时双方含义可能相反",
+                    "操作会替换整个文件并暂存",
+                ]
+                .into_iter()
+                .take(rows)
+                .map(|s| (s.into(), false)),
+            );
             return View { buttons: RESOLVE_LABELS[tier].to_vec(), headline, content };
         }
         let buttons = self.labels(tier);
@@ -2072,6 +2096,9 @@ impl Panel {
 
     /// 按选定的一侧解决当前冲突条目；成功后由 `poll_write` 重读状态并退出解决页。
     pub(super) fn resolve_side(&mut self, side: git::Side, notify: Notify) -> bool {
+        if self.readonly_remote() {
+            return false;
+        }
         let Some(index) = self.resolve else { return false };
         let Some(snapshot) = &self.snapshot else { return false };
         let Some(entry) = snapshot.entries.get(index) else { return false };
@@ -2187,6 +2214,67 @@ fn inside_root(dir: &Path, root: &Path) -> bool {
 }
 
 impl Workspace {
+    pub(super) fn git_find(&mut self) {
+        use super::picker::{Choice, Target};
+        let panel = &self.git;
+        if !self.right || self.right_page != super::RightPage::Git || panel.resolve.is_some() || panel.capturing() {
+            return self.notice("请先打开 Git 列表或差异页");
+        }
+        let mut items = Vec::new();
+        let mut push = |i, label| items.push(Choice::new(label, Target::Git(panel.owner, panel.revision(), i)));
+        if panel.diff_open {
+            if let Some(diff) = &panel.diff {
+                for (i, s) in diff.text.lines().enumerate().filter(|(_, s)| s.starts_with("@@")).take(256) {
+                    push(i, format!("行 {} · {}", i + 1, crate::term::clip(s, 192)));
+                }
+            }
+        } else if panel.log_open && !panel.log_stat_open {
+            if let Some(log) = &panel.log {
+                for (i, c) in log.commits.iter().enumerate().take(256) {
+                    push(i, format!("{} · {} · {} · {}", c.short, c.author, c.when, c.subject));
+                }
+            }
+        } else if panel.branches_open {
+            if let Some(branches) = &panel.branches {
+                for (i, b) in branches.branches.iter().enumerate().take(256) {
+                    push(i, format!("{} {}", if b.current { "当前分支" } else { "分支" }, b.name));
+                }
+            }
+        } else if !panel.log_open
+            && let Some(snapshot) = &panel.snapshot
+        {
+            for (i, e) in snapshot.entries.iter().enumerate().take(256) {
+                push(i, format!("{} {}", if e.conflicted() { "冲突" } else { "文件" }, e.label));
+            }
+        }
+        if items.is_empty() {
+            return self.notice("当前页没有可定位的 Git 条目");
+        }
+        self.open_picker("Git · 搜索当前页前 256 项", items);
+    }
+    pub(super) fn git_jump(&mut self, owner: u64, revision: u64, index: usize) {
+        let panel = &mut self.git;
+        if !self.right
+            || self.right_page != super::RightPage::Git
+            || panel.owner != owner
+            || panel.revision() != revision
+        {
+            return self.notice("Git 状态已变化，请重新搜索");
+        }
+        if panel.diff_open {
+            panel.diff_offset = index
+        } else if panel.log_open {
+            panel.log_offset = index;
+            panel.open_commit_stat(index, self.driver.notify.clone());
+        } else if panel.branches_open {
+            panel.branch_offset = index;
+            panel.select_branch(index);
+        } else {
+            panel.offset = index;
+            panel.select(index);
+        }
+        self.chrome_dirty = true;
+    }
     pub(super) fn git_paint(&mut self, r: Rect, h: usize) {
         use crate::render::ChromeStyle as Style;
         if let Some((title, body)) = self.git.guide() {
@@ -2202,8 +2290,8 @@ impl Workspace {
         let toolbar = self.git_toolbar();
         let top = self.git_list_top();
         let slot = (r.w / toolbar.columns).max(1);
-        let columns = (slot.saturating_sub(self.driver.renderer.cell_size().0 * 2 / 3)
-            / self.driver.renderer.cell_size().0.max(1))
+        let columns = (slot.saturating_sub(self.driver.renderer.panel_cell().0 * 2 / 3)
+            / self.driver.renderer.panel_cell().0.max(1))
         .max(1);
         let tier = (0..3)
             .find(|tier| self.git.labels(*tier).iter().all(|label| crate::term::display_width(label) <= columns))
@@ -2232,7 +2320,20 @@ impl Workspace {
             );
         }
         for (index, (text, selected)) in view.content.iter().enumerate() {
-            self.panel_line(r, h, top + index, text, Style::Row(*selected));
+            let style = if self.git.diff_open {
+                if text.starts_with("@@") {
+                    Style::Heading
+                } else if text.starts_with('+') && !text.starts_with("+++") {
+                    Style::Success
+                } else if text.starts_with('-') && !text.starts_with("---") {
+                    Style::Error
+                } else {
+                    Style::Row(false)
+                }
+            } else {
+                Style::Row(*selected)
+            };
+            self.panel_line(r, h, top + index, text, style);
         }
     }
 

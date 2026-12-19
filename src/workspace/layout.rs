@@ -402,13 +402,26 @@ pub(super) fn path(config: &Path) -> Result<PathBuf, String> {
     }
 }
 fn read(path: &Path) -> Result<Option<Layout>, Error> {
+    let mut bytes = [0; MAX_BYTES + 1];
+    read_into(path, &mut bytes)?
+        .map(|n| Layout::parse(std::str::from_utf8(&bytes[..n]).map_err(|_| INVALID)?))
+        .transpose()
+}
+pub(super) fn read_text(path: &Path, limit: usize) -> Result<Option<String>, Error> {
+    let mut bytes = vec![0; limit + 1];
+    let Some(n) = read_into(path, &mut bytes)? else { return Ok(None) };
+    bytes.truncate(n);
+    String::from_utf8(bytes).map(Some).map_err(|_| INVALID)
+}
+fn read_into(path: &Path, bytes: &mut [u8]) -> Result<Option<usize>, Error> {
+    let limit = bytes.len() - 1;
     let meta = match std::fs::symlink_metadata(path) {
         Ok(meta) => meta,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(Error::io("读取布局失败", e)),
     };
-    if !meta.is_file() || meta.len() > MAX_BYTES as u64 {
-        return Err(Error("布局必须是至多4KiB的普通文件", None));
+    if !meta.is_file() || meta.len() > limit as u64 {
+        return Err(Error("文件过大或不是普通文件", None));
     }
     let mut options = OpenOptions::new();
     options.read(true);
@@ -428,10 +441,10 @@ fn read(path: &Path) -> Result<Option<Layout>, Error> {
     }
     let mut file = options.open(path).map_err(|e| Error::io("读取布局失败", e))?;
     let opened = file.metadata().map_err(|e| Error::io("读取布局属性失败", e))?;
-    if !opened.is_file() || opened.file_type().is_symlink() || opened.len() > MAX_BYTES as u64 {
+    if !opened.is_file() || opened.file_type().is_symlink() || opened.len() > limit as u64 {
         return Err(INVALID);
     }
-    let mut bytes = [0; MAX_BYTES + 1];
+
     let mut len = 0;
     while len < bytes.len() {
         match file.read(&mut bytes[len..]) {
@@ -441,9 +454,22 @@ fn read(path: &Path) -> Result<Option<Layout>, Error> {
             Err(e) => return Err(Error::io("读取布局失败", e)),
         }
     }
-    Layout::parse(std::str::from_utf8(&bytes[..len]).map_err(|_| INVALID)?).map(Some)
+    if len > limit {
+        return Err(INVALID);
+    }
+    Ok(Some(len))
 }
 
+pub(super) fn write_text(path: &Path, text: &str, replace: bool) -> Result<(), Error> {
+    IoPaths::new(path.to_owned()).map_err(|e| Error::io("文件路径资源不足", e))?.write_text(text, replace)
+}
+pub(super) fn update_config(path: &Path, text: &str, expected: Option<&str>) -> Result<(), Error> {
+    IoPaths::new(path.to_owned()).map_err(|e| Error::io("配置路径资源不足", e))?.publish(
+        text,
+        expected.is_some(),
+        expected,
+    )
+}
 struct IoPaths {
     path: PathBuf,
     temporary: PathBuf,
@@ -464,9 +490,15 @@ impl IoPaths {
         Ok(Self { path, temporary, _memory: memory })
     }
     fn write(&mut self, layout: &Layout) -> Result<(), Error> {
+        self.write_text(&layout.encode()?, true)
+    }
+    fn write_text(&mut self, text: &str, replace: bool) -> Result<(), Error> {
+        self.publish(text, replace, None)
+    }
+    fn publish(&mut self, text: &str, replace: bool, expected: Option<&str>) -> Result<(), Error> {
         use std::sync::atomic::{AtomicU64, Ordering};
         static SEQUENCE: AtomicU64 = AtomicU64::new(1);
-        let text = layout.encode()?;
+
         let parent = self.path.parent().ok_or(Error("布局目录无效", None))?;
         // 复用一个已准入路径缓冲；不使用create_dir_all的隐式工作容器。
         if !parent.is_dir() {
@@ -513,7 +545,21 @@ impl IoPaths {
             };
             let saved = file.write_all(text.as_bytes()).and_then(|_| file.sync_all());
             drop(file);
-            if let Err(e) = saved.and_then(|_| std::fs::rename(&self.temporary, &self.path)) {
+            if let Some(expected) = expected
+                && !matches!(read_text(&self.path,crate::config::toml::MAX_CONFIG_BYTES),Ok(Some(current)) if current==expected)
+            {
+                let _ = std::fs::remove_file(&self.temporary);
+                return Err(Error("配置已在外部修改，请重新打开设置", None));
+            }
+            if let Err(e) = saved.and_then(|_| {
+                if replace {
+                    std::fs::rename(&self.temporary, &self.path)
+                } else {
+                    std::fs::hard_link(&self.temporary, &self.path)?;
+                    let _ = std::fs::remove_file(&self.temporary);
+                    Ok(())
+                }
+            }) {
                 let _ = std::fs::remove_file(&self.temporary);
                 return Err(Error::io("保存布局失败，旧文件保留", e));
             }

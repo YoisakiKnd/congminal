@@ -19,25 +19,13 @@ mod graphics;
 pub(crate) mod list;
 #[path = "render_work.rs"]
 mod work;
-pub(crate) use chrome::Style as ChromeStyle;
+pub(crate) use crate::ui::ChromeStyle;
+#[cfg(test)]
+use crate::ui::chrome_text;
 
 /// 像素缓冲区。每个像素是 0x00RRGGBB，三个平台都能直接使用这种格式。
 const MAX_FRAME_PIXELS: usize = 64 * 1024 * 1024;
 const MAX_WINDOW_SIDE: usize = 16384;
-
-/// 侧栏与页签的有限列裁剪；预扫描至多 256 个显示字符，不为每次重绘创建字符串。
-fn chrome_text(text: &str, cells: usize) -> impl Iterator<Item = char> + '_ {
-    let visible = text.chars().filter(|c| !c.is_control()).take(256);
-    let ellipsis = (cells > 1 && visible.clone().map(char_width).sum::<usize>() > cells).then_some('…');
-    let limit = cells.saturating_sub(usize::from(ellipsis.is_some()));
-    let mut used = 0;
-    visible
-        .take_while(move |c| {
-            used += char_width(*c);
-            used <= limit
-        })
-        .chain(ellipsis)
-}
 
 #[derive(Debug)]
 pub enum PixelStorage<'a> {
@@ -311,6 +299,9 @@ impl Eq for RowKey {}
 
 pub struct Renderer {
     fonts: Fonts,
+    panel_fonts: Option<Box<Fonts>>,
+    panel_faces: crate::font::PanelFaces,
+    panel_scale: f64,
     generation: u64,
     padding: usize,
     colors: Colors,
@@ -453,6 +444,9 @@ impl Renderer {
     pub fn reclaim_caches(&mut self) {
         crate::platform::reclaim_presentation();
         self.fonts.clear_caches();
+        if let Some(fonts) = &mut self.panel_fonts {
+            fonts.clear_caches();
+        }
         self.cache_epoch = self.cache_epoch.wrapping_add(1);
         self.last_top = None;
         work::release(&mut self.last_rows);
@@ -464,10 +458,13 @@ impl Renderer {
     /// `scale` 是屏幕缩放比例
     pub fn new(config: &Config, scale: f64) -> Renderer {
         let started = std::time::Instant::now();
-        let fonts = Fonts::load(&config.font, scale, config.font_is_customized());
+        let (fonts, panel_faces) = Fonts::window_fonts(&config.font, scale, config.font_is_customized());
         crate::term::trace(format_args!("字体：{}，加载用时 {:?}", fonts.description, started.elapsed()));
         Renderer {
             fonts,
+            panel_fonts: None,
+            panel_faces,
+            panel_scale: scale,
             generation: 1,
             padding: (config.window.padding * scale as f32).round() as usize,
             colors: config.colors.clone(),
@@ -498,46 +495,6 @@ impl Renderer {
         std::mem::swap(&mut self.last_thumb, &mut view.thumb);
         std::mem::swap(&mut self.ui, &mut view.ui);
     }
-    pub fn chrome(&mut self, frame: &mut Framebuffer, bounds: [usize; 4], text: &str, selected: bool) {
-        let [x, y, width, height] = bounds;
-        frame.fill_rect(
-            x,
-            y,
-            width,
-            height,
-            if selected { self.colors.selection_background } else { self.colors.background },
-        );
-        // 放不下时补 `…`：页签标题、侧栏行都是长文本，硬截断会断在半个词上，看起来像画错了。
-        let budget = width.saturating_sub(3) / self.fonts.cell_width.max(1);
-        let mut col = x + 3;
-        for c in chrome_text(text, budget) {
-            let c = self.chrome_char(c);
-            let cells = char_width(c);
-            if col + cells * self.fonts.cell_width > x + width {
-                break;
-            }
-            if cells > 0 {
-                self.draw_char(frame, col, y, c, Flags::default(), cells, self.colors.foreground);
-                col += cells * self.fonts.cell_width;
-            }
-        }
-    }
-    /// 界面图标回退：字体画不出来的图标换成 ASCII，避免侧栏、页签出现缺字方框。
-    /// 结果按字缓存（上限 128 条），字体重新加载后清空。
-    fn chrome_char(&mut self, c: char) -> char {
-        if c.is_ascii() {
-            return c;
-        }
-        if let Some(&mapped) = self.icons.get(&c) {
-            return mapped;
-        }
-        let mapped = if self.fonts.has_glyph(c) { c } else { crate::ui::icon_fallback(c).unwrap_or('?') };
-        if self.icons.len() < 128 {
-            self.icons.insert(c, mapped);
-        }
-        mapped
-    }
-
     /// 认证测试视图：显式矩形裁剪、有限字符数，并保留零宽组合符号。
     #[cfg(any(test, feature = "sftp"))]
     pub(crate) fn auth_text(
@@ -653,12 +610,21 @@ impl Renderer {
     }
 
     pub fn resource_bytes(&self, framebuffer: &Framebuffer) -> (usize, usize) {
-        (framebuffer.pixels.capacity() * std::mem::size_of::<u32>(), self.fonts.cache_bytes())
+        (
+            framebuffer.pixels.capacity() * std::mem::size_of::<u32>(),
+            self.fonts.cache_bytes() + self.panel_fonts.as_ref().map_or(0, |f| f.cache_bytes()),
+        )
     }
 
     pub fn apply_style(&mut self, config: &Config, scale: f64) {
         self.generation = self.generation.wrapping_add(1);
         self.padding = (config.window.padding * scale as f32).round() as usize;
+        if self.panel_scale != scale {
+            self.panel_scale = scale;
+            if self.panel_fonts.take().is_some() {
+                self.prepare_panels();
+            }
+        }
         self.colors = config.colors.clone();
         self.command_marks = config.command_marks;
         self.invalidate();

@@ -41,6 +41,12 @@ mod tests {
     use super::super::tests::{close, paths, preview, released, until, workspace};
     use super::*;
     use crate::resources::{Budget, Scope};
+    #[test]
+    fn queue_progress_handles_empty_and_large_files() {
+        assert_eq!(progress(512, 1024, 20), "50% 512B/1K · 20B/s");
+        assert!(progress(u64::MAX, u64::MAX, 0).starts_with("100%"));
+        assert!(!progress(0, 0, 0).contains('%'));
+    }
     fn upload() -> service::TransferSelection<'static> {
         service::TransferSelection::Upload {
             local: Path::new("/unused-source"),
@@ -91,7 +97,7 @@ mod tests {
         );
         assert!(app.remote_transfer_status(ticket).is_some());
         let r = app.right_rect;
-        let h = app.driver.renderer.cell_size().1;
+        let h = app.driver.renderer.panel_cell().1;
         assert!(app.transfer_list_paint(r, h));
         let hits = &app.sftp.as_ref().unwrap().tasks.hits;
         assert!(hits[1].is_none() && hits[2].is_none() && hits[4].is_none());
@@ -448,6 +454,26 @@ impl Default for List {
         }
     }
 }
+fn progress(bytes: u64, total: u64, rate: u64) -> String {
+    let mut text = String::new();
+    if total > 0 {
+        let percent = u128::from(bytes.min(total)) * 100 / u128::from(total);
+        let _ = write!(text, "{percent}% ");
+    }
+    let compact = |n: u64| {
+        if n >= 1 << 30 {
+            format!("{:.1}G", n as f64 / (1u64 << 30) as f64)
+        } else if n >= 1 << 20 {
+            format!("{:.1}M", n as f64 / (1u64 << 20) as f64)
+        } else if n >= 1024 {
+            format!("{}K", n / 1024)
+        } else {
+            format!("{n}B")
+        }
+    };
+    let _ = write!(text, "{}/{} · {}/s", compact(bytes), compact(total), compact(rate));
+    text
+}
 pub(super) fn state_label(s: service::TransferSnapshot, cancelling: bool) -> &'static str {
     use service::{TransferEnd as E, TransferPhase as P, TransferPublication as U};
     match s.end {
@@ -502,7 +528,7 @@ impl std::fmt::Write for Text {
     }
 }
 impl State {
-    pub(super) fn task_list_open(&self) -> bool {
+    pub(in crate::workspace) fn task_list_open(&self) -> bool {
         self.tasks.visible
     }
     pub(in crate::workspace) fn transfer_input_active(&self) -> bool {
@@ -559,7 +585,7 @@ impl Workspace {
             .expect("test must click a currently painted enabled control")
             .rect
     }
-    pub(super) fn show_transfer_list(&mut self) {
+    pub(in crate::workspace) fn show_transfer_list(&mut self) {
         if self.sftp.is_none() {
             return;
         }
@@ -572,7 +598,7 @@ impl Workspace {
     fn transfer_list_visible(&self, state: &State) -> bool {
         state.tasks.visible
             && self.right_rect.visible()
-            && self.right_rect.h >= 4 * self.driver.renderer.cell_size().1
+            && self.right_rect.h >= 4 * self.driver.renderer.panel_cell().1
             && !state.transfer_input_active()
     }
     pub(super) fn transfer_list_tick(&mut self, state: &mut State) {
@@ -635,9 +661,11 @@ impl Workspace {
             list.bounds = r;
         }
         list.hits = [None; HITS];
-        let title = "传输任务 · 点击返回状态";
+        let active = state.files.iter().flatten().filter(|f| !f.complete).count();
+        let total = state.files.iter().flatten().count();
+        let title = format!("返回 · 传输 {active} 活动 / {total} 条");
         let title_rect = Rect { x: r.x, y: r.y, w: r.w, h };
-        if self.driver.renderer.auth_text(&mut self.frame, [r.x, r.y, r.w, h], title, false) {
+        if self.driver.renderer.auth_text(&mut self.frame, [r.x, r.y, r.w, h], &title, false) {
             list.hits[0] = Some(Hit { ticket: None, action: Action::Back, rect: title_rect, generation });
         }
         let selected = list.selected.and_then(|t| state.files.iter().flatten().find(|f| f.ticket == t));
@@ -706,7 +734,7 @@ impl Workspace {
             } else {
                 "重试会重新检查；清除不删文件".into()
             };
-            let columns = r.w / self.driver.renderer.cell_size().0.max(1);
+            let columns = r.w / self.driver.renderer.panel_cell().0.max(1);
             let hint = crate::term::clip(&hint, columns);
             self.driver.renderer.chrome(&mut self.frame, [r.x, r.y + hint_row * h, r.w, h], &hint, false);
         }
@@ -727,7 +755,7 @@ impl Workspace {
                 list.selected == Some(file.ticket),
             );
             let mut amount = Text::new();
-            let _ = write!(amount, "{} / {} B · {} B/s", snapshot.bytes, snapshot.length, file.speed);
+            let _ = write!(amount, "{}", progress(snapshot.bytes, snapshot.length, file.speed));
             // 结束的传输如果留下远端临时文件，就在行里点出来，具体路径看「详情」。
             if file.complete && file.status.partial().is_some() {
                 let _ = write!(amount, " · 残留");
@@ -890,7 +918,7 @@ impl Workspace {
             Event::Scroll { delta, x, y, .. } if self.right_rect.contains(x, y) => {
                 let n = match delta {
                     ScrollDelta::Lines(y) => y,
-                    ScrollDelta::Pixels(y) => y / self.driver.renderer.cell_size().1 as f64,
+                    ScrollDelta::Pixels(y) => y / self.driver.renderer.panel_cell().1 as f64,
                 };
                 if n.is_finite() {
                     list.scroll = (list.scroll - n.clamp(-512., 512.)).clamp(-512., 512.);

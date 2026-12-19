@@ -2,7 +2,7 @@
 
 用 Rust 编写的跨平台终端模拟器，提供多标签、分屏、SSH/SFTP、Git、状态监控和通知。窗口与界面直接使用 Cocoa/AppKit、Win32、X11，终端和侧栏由自有软件渲染器绘制。
 
-当前稳定版 **[v0.2.7](https://github.com/YoisakiKnd/congminal/releases/tag/v0.2.7)**，提供带完整 GPL 许可的 macOS、Windows、Linux 安装包和 SHA256。首个正式版 v0.1.0 的功能与性能验收见 [正式版记录](https://github.com/YoisakiKnd/congminal/blob/v0.2.2/docs/evaluations/v0.1.0/README.md)。
+当前稳定版 **[v0.3.0](https://github.com/YoisakiKnd/congminal/releases/tag/v0.3.0)**，提供带完整 GPL 许可的 macOS、Windows、Linux 安装包和 SHA256。首个正式版 v0.1.0 的功能与性能验收见 [正式版记录](https://github.com/YoisakiKnd/congminal/blob/v0.2.2/docs/evaluations/v0.1.0/README.md)。
 
 ## 安装和运行
 
@@ -64,7 +64,18 @@ Windows 源码构建需先执行 `python ci/fetch-conpty.py --destination target
 | --- | --- |
 | 新标签 / 关闭窗格 | 主修饰键 + T / W |
 | 左右分屏 / 上下分屏 | 主修饰键 + D / Enter |
+| 重命名 / 固定 / 复制启动环境 | 主修饰键 + Alt + R / P / T |
+| 按序号切换 / 最近标签 | 主修饰键 + 1 至 8 / 主修饰键 + Alt + M |
+| 搜索会话 / 折叠当前标签的会话 | 主修饰键 + Alt + F / B |
+| 搜索当前查询在其他窗格中的匹配 | 主修饰键 + Alt + G |
+| 快速切换 | 主修饰键 + K，输入标题、目录或连接名称，按 Enter 选择 |
+| 清屏 / 编辑器打开指针下的文件 | 主修饰键 + L / 主修饰键 + Alt + O |
+| 命令面板 | 主修饰键 + P |
 | 切换标签 | Ctrl+Tab / Ctrl+Shift+Tab |
+| 聚焦相邻窗格 | 主修饰键 + Alt + 方向键（边缘不循环） |
+| 最大化或还原 / 均分 | 主修饰键 + Alt + Z / = |
+| 移动分隔线（左、下、上、右） | 主修饰键 + Alt + H / J / K / L |
+| 与下一窗格交换 / 移至前后标签 | 主修饰键 + Alt + S / PageUp / PageDown |
 | 切换窗格 | Ctrl+PageDown / Ctrl+PageUp |
 | 左侧栏 / 右侧栏 | 主修饰键 + B / I |
 | 复制 / 粘贴 | 主修饰键 + C / V |
@@ -73,7 +84,21 @@ Windows 源码构建需先执行 `python ci/fetch-conpty.py --destination target
 | 主题预览 / 切换 | 主修饰键 + F5 / F6 |
 | 资源快照 | 主修饰键 + F12 |
 
+命令面板中可保存命名工作区或布局模板，从“最近项目与模板”在独立窗口重建。默认只保存布局和焦点。可在 [配置参考](docs/configuration.md#命名工作区) 查看目录、标签名与可信启动配置。
+
+命令面板也可搜索“设置与诊断”“SSH 连接管理”“搜索 Git 面板”和“跨窗格任务通知”。[v0.3.0 发布记录](docs/releases/v0.3.0.md)汇总了改动和待验收平台。
+
+后台窗格有新输出时，标签显示 •。启用 Shell 集成后，✓、!、? 分别表示成功、非零退出和状态未知。聚焦对应窗格后清除提示。
+
+标签栏右端的 + 新建标签，× 或中键关闭整个标签。双击标题重命名，留空恢复自动标题。右键可固定到左侧或复制活动窗格的启动配置。固定后需先取消固定才能关闭标签。标签放不下时可用滚轮浏览。复制会启动新进程，优先使用可读取的本地目录，不重放终端输入。
+
+把文件拖入本地终端可插入转义后的路径。多行粘贴需 Enter 确认，Esc 或失焦取消。右键菜单提供复制、粘贴、查找、分屏和独立的清屏、清除历史操作。
+
 拖动选择、双击选词、三击选行。应用开启鼠标上报时按住 Shift 可以选择文字。滚轮浏览历史，Shift+PageUp/PageDown 翻页。macOS 按 Cmd+单击打开链接，其他平台按 Ctrl+单击。
+
+macOS 和 Linux 本地分屏默认继承当前 Shell 目录，新标签默认使用配置目录。可在 `[workspace]` 中分别设置 `inherit-split-directory` 和 `inherit-tab-directory`。Windows、远端会话及无法读取目录时沿用启动配置。
+
+关闭窗格、整个标签（自定义动作 `close-tab`）或窗口时，检测到受影响的前台任务、命令或传输会提示确认。按 Enter 继续，按 Esc 取消。后台作业可能无法识别。
 
 命令完成标记、通知和精确工作目录依赖 shell 集成。将仓库或安装包中的对应脚本加入 shell 配置：
 

@@ -139,6 +139,28 @@ impl Session {
         rows: usize,
         notify: Notify,
     ) -> Result<Self, String> {
+        Self::spawn_in(config, shell, cols, rows, notify, None)
+    }
+
+    pub(crate) fn working_directory(&self) -> Option<std::path::PathBuf> {
+        #[cfg(unix)]
+        {
+            self.pty.as_ref()?.working_directory()
+        }
+        #[cfg(windows)]
+        {
+            None
+        }
+    }
+
+    pub(crate) fn spawn_in(
+        config: &Config,
+        shell: &crate::config::ShellConfig,
+        cols: usize,
+        rows: usize,
+        notify: Notify,
+        directory: Option<&std::path::Path>,
+    ) -> Result<Self, String> {
         #[cfg(test)]
         let test_gate = test_gate::Permit::acquire();
         let output = Arc::new(ByteQueue::output(OUTPUT_LIMIT).map_err(|e| format!("输出队列准入失败：{e}"))?);
@@ -175,7 +197,7 @@ impl Session {
         let command = crate::pty::CommandRef {
             program: shell.program.as_deref(),
             args: &shell.args,
-            working_directory: shell.working_directory.as_deref(),
+            working_directory: directory.or(shell.working_directory.as_deref()),
             env: &config.env,
         };
         // 网格准入先于任何子进程创建；失败时已有队列也随作用域回收。

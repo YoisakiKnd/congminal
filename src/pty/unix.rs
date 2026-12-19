@@ -370,6 +370,14 @@ impl Pty {
         set_winsize(self.master.as_raw_fd(), cols, rows)
     }
 
+    /// 只查自己启动的根进程，不信任终端输出中的路径，也不跟随前台 SSH 作业。
+    pub(crate) fn working_directory(&self) -> Option<PathBuf> {
+        let pid = self.process.pid.lock().ok()?;
+        let directory = process_directory((*pid)?)?;
+        drop(pid);
+        (directory.is_absolute() && directory.is_dir()).then_some(directory)
+    }
+
     /// 前台进程组的组长：管道 `a | b` 显示 `a`。名字每次重读，程序 exec 成别的程序后也对。
     pub fn foreground(&self) -> Option<super::Foreground> {
         let shell = (*self.process.pid.lock().unwrap())?;
@@ -382,6 +390,27 @@ impl Pty {
         }
         process_name(group).map(super::Foreground::Program)
     }
+}
+
+#[cfg(target_os = "linux")]
+fn process_directory(pid: c_int) -> Option<PathBuf> {
+    std::fs::read_link(format!("/proc/{pid}/cwd")).ok()
+}
+
+#[cfg(target_os = "macos")]
+fn process_directory(pid: c_int) -> Option<PathBuf> {
+    // 内核填写固定长度的记录，要求完整返回。只读 cwd 缓冲区的 NUL 前缀。
+    let mut info: libc::proc_vnodepathinfo = unsafe { std::mem::zeroed() };
+    let size = std::mem::size_of_val(&info) as c_int;
+    let read =
+        unsafe { libc::proc_pidinfo(pid, libc::PROC_PIDVNODEPATHINFO, 0, std::ptr::from_mut(&mut info).cast(), size) };
+    if read != size {
+        return None;
+    }
+    let path = info.pvi_cdir.vip_path.as_flattened();
+    let end = path.iter().position(|b| *b == 0)?;
+    let bytes = unsafe { std::slice::from_raw_parts(path.as_ptr().cast::<u8>(), end) };
+    Some(PathBuf::from(std::ffi::OsStr::from_bytes(bytes)))
 }
 
 #[cfg(target_os = "linux")]

@@ -376,7 +376,7 @@ impl Workspace {
         match request.target {
             Target::New(_) => {
                 let previous = self.selected;
-                self.add_prepared(None, request.profiles, Some(request.index), Some(launch));
+                self.add_prepared(None, request.profiles, Some(request.index), Some(launch), false);
                 if self.selected != previous {
                     self.status = None;
                 }
@@ -435,6 +435,8 @@ impl Workspace {
         self.next_id = next;
         self.panes[index].id = new_id;
         self.panes[index].ended = false;
+        self.panes[index].unread = false;
+        self.panes[index].result = None;
         self.panes[index].generation = 0;
         self.panes[index].title = format!("终端 {new_id}");
         self.panes[index].profile = Some((profiles, profile_index));

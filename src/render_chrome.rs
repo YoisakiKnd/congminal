@@ -1,25 +1,115 @@
-//! Theme-derived UI surfaces. No textures, additional fonts or persistent caches.
-use super::{Framebuffer, Renderer, chrome_text};
+//! 工作区 UI 独立字号和行距，字体与终端共享字体文件预算。
+use super::{Framebuffer, Renderer};
 use crate::term::{Flags, char_width};
-
-#[derive(Clone, Copy)]
-pub(crate) enum Style {
-    Surface,
-    Text,
-    Muted,
-    Heading,
-    Row(bool),
-    Tab(bool),
-    Button { enabled: bool, primary: bool },
-    Footer,
-}
+use crate::ui::{ChromeStyle as Style, chrome_text};
 
 fn mix(a: u32, b: u32, percent: u32) -> u32 {
     let component = |shift: u32| (((a >> shift) & 255u32) * (100 - percent) + ((b >> shift) & 255u32) * percent) / 100;
     (component(16) << 16) | (component(8) << 8) | component(0)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct PanelColors {
+    pub surface: u32,
+    pub raised: u32,
+    pub text: u32,
+    pub muted: u32,
+    pub focus: u32,
+    pub border: u32,
+    pub hover: u32,
+    pub pressed: u32,
+    pub disabled: u32,
+    pub success: u32,
+    pub warning: u32,
+    pub error: u32,
+}
+
 impl Renderer {
+    /// 仅打开工作区时加载。终端字号和行高变化不再让按钮、菜单跟着跳动。
+    pub(crate) fn prepare_panels(&mut self) {
+        if self.panel_fonts.is_some() {
+            return;
+        }
+        self.panel_fonts = Some(Box::new(self.panel_faces.load(self.panel_scale)));
+        self.icons.clear();
+    }
+    pub(crate) fn panel_cell(&self) -> (usize, usize) {
+        match &self.panel_fonts {
+            Some(fonts) => {
+                (fonts.cell_width, fonts.cell_height + (4. * self.panel_scale).round().clamp(2., 32.) as usize)
+            }
+            None => self.cell_size(),
+        }
+    }
+    pub(crate) fn panel_colors(&self) -> PanelColors {
+        let text = self.colors.foreground;
+        let surface = mix(self.colors.background, text, 4);
+        let tone = |c: u32| {
+            let light = |rgb: u32| ((rgb >> 16) & 255) * 299 + ((rgb >> 8) & 255) * 587 + (rgb & 255) * 114;
+            if light(c).abs_diff(light(surface)) < 68000 { mix(c, text, 60) } else { c }
+        };
+        let focus = tone(self.colors.palette[6]);
+        PanelColors {
+            surface,
+            raised: mix(surface, text, 5),
+            text,
+            muted: mix(surface, text, 72),
+            focus,
+            border: mix(surface, text, 18),
+            hover: mix(surface, focus, 11),
+            pressed: mix(surface, focus, 22),
+            disabled: mix(surface, text, 38),
+            success: tone(self.colors.palette[2]),
+            warning: tone(self.colors.palette[3]),
+            error: tone(self.colors.palette[1]),
+        }
+    }
+
+    #[cfg(any(test, feature = "sftp"))]
+    pub(crate) fn chrome(&mut self, frame: &mut Framebuffer, bounds: [usize; 4], text: &str, selected: bool) {
+        let [x, y, width, height] = bounds;
+        frame.fill_rect(
+            x,
+            y,
+            width,
+            height,
+            if selected { self.colors.selection_background } else { self.colors.background },
+        );
+        // 放不下时补 `…`：页签标题、侧栏行都是长文本，硬截断会断在半个词上，看起来像画错了。
+        let budget = width.saturating_sub(3) / self.fonts.cell_width.max(1);
+        let mut col = x + 3;
+        for c in chrome_text(text, budget) {
+            let c = self.chrome_char(c);
+            let cells = char_width(c);
+            if col + cells * self.fonts.cell_width > x + width {
+                break;
+            }
+            if cells > 0 {
+                self.draw_char(frame, col, y, c, Flags::default(), cells, self.colors.foreground);
+                col += cells * self.fonts.cell_width;
+            }
+        }
+    }
+    /// 界面图标回退：字体画不出来的图标换成 ASCII，避免侧栏、页签出现缺字方框。
+    /// 结果按字缓存（上限 128 条），字体重新加载后清空。
+    pub(super) fn chrome_char(&mut self, c: char) -> char {
+        if c.is_ascii() {
+            return c;
+        }
+        if let Some(&mapped) = self.icons.get(&c) {
+            return mapped;
+        }
+        let mapped = if self.panel_fonts.as_deref_mut().unwrap_or(&mut self.fonts).has_glyph(c) {
+            c
+        } else {
+            crate::ui::icon_fallback(c).unwrap_or('?')
+        };
+        if self.icons.len() < 128 {
+            self.icons.insert(c, mapped);
+        }
+        mapped
+    }
+
     /// Fixed-width bucket chart; streams existing history without allocating points or textures.
     pub(crate) fn panel_spark(
         &self,
@@ -27,9 +117,10 @@ impl Renderer {
         bounds: [usize; 4],
         values: impl Iterator<Item = f32>,
         count: usize,
+        threshold: u8,
     ) {
         let [x, y, width, height] = bounds;
-        let pad = self.cell_size().0;
+        let pad = self.panel_cell().0;
         let width = width.saturating_sub(pad * 2);
         let columns = (width / 4).clamp(1, 48).min(count.max(1));
         let gap = (height / 6).max(1);
@@ -56,7 +147,11 @@ impl Renderer {
                     y + gap + height - bar,
                     to.saturating_sub(from + 1).max(1),
                     bar,
-                    self.colors.palette[6],
+                    if threshold > 0 && peak >= f32::from(threshold) {
+                        self.panel_colors().warning
+                    } else {
+                        self.colors.palette[6]
+                    },
                 );
             }
             peak = f32::NAN;
@@ -71,7 +166,7 @@ impl Renderer {
         self.panel(frame, bounds, text, Style::Row(selected));
     }
     pub(crate) fn panel_border(&self) -> u32 {
-        mix(self.colors.background, self.colors.foreground, 17)
+        self.panel_colors().border
     }
 
     pub(crate) fn panel(&mut self, frame: &mut Framebuffer, bounds: [usize; 4], text: &str, style: Style) {
@@ -79,11 +174,12 @@ impl Renderer {
         if width == 0 || height == 0 {
             return;
         }
-        let (cw, ch) = self.cell_size();
-        let surface = mix(self.colors.background, self.colors.foreground, 4);
-        let accent = self.colors.palette[6];
-        let muted = mix(surface, self.colors.foreground, 68);
-        let mut foreground = self.colors.foreground;
+        let (cw, ch) = self.panel_cell();
+        let palette = self.panel_colors();
+        let surface = palette.surface;
+        let accent = palette.focus;
+        let muted = palette.muted;
+        let mut foreground = palette.text;
         let mut background = surface;
         let mut centered = false;
         let mut flags = Flags::default();
@@ -91,17 +187,25 @@ impl Renderer {
         let mut inset = padding;
         match style {
             Style::Muted | Style::Footer => foreground = muted,
+            Style::Success => foreground = palette.success,
+            Style::Warning => foreground = palette.warning,
+            Style::Error => foreground = palette.error,
+            Style::TabHover => {
+                background = palette.raised;
+                centered = true;
+                inset = cw / 3;
+            }
             Style::Heading => {
                 foreground = accent;
                 flags = Flags::BOLD;
             }
-            Style::Row(true) => background = mix(surface, accent, 14),
+            Style::Row(true) => background = palette.pressed,
             Style::Tab(selected) => {
                 centered = true;
                 inset = cw / 3;
                 if selected {
                     foreground = accent;
-                    background = mix(surface, accent, 10);
+                    background = palette.hover;
                 } else {
                     foreground = muted;
                 }
@@ -110,7 +214,7 @@ impl Renderer {
                 centered = true;
                 inset = (cw / 3).max(3);
                 if !enabled {
-                    foreground = mix(surface, self.colors.foreground, 35);
+                    foreground = palette.disabled;
                 } else if primary {
                     background = accent;
                     let luma =
@@ -135,6 +239,7 @@ impl Renderer {
                 frame.fill_rect(x + 2, y + 1, width.saturating_sub(4), height.saturating_sub(2), background);
                 frame.fill_rect(x, y + 2, (cw / 6).max(2), height.saturating_sub(4), accent);
             }
+            Style::TabHover => frame.fill_rect(x, y, width, height, background),
             Style::Tab(selected) => {
                 frame.fill_rect(x, y, width, height, background);
                 let line = (ch / 12).max(1);
@@ -154,8 +259,9 @@ impl Renderer {
         let budget = width.saturating_sub(inset * 2) / cw.max(1);
         let cells = if centered { chrome_text(text, budget).map(char_width).sum::<usize>() } else { 0 };
         let mut tx = if centered { x + width.saturating_sub(cells * cw) / 2 } else { x + inset };
-        let ty = y + height.saturating_sub(ch) / 2;
-        if height < ch {
+        let glyph_height = self.panel_fonts.as_deref().unwrap_or(&self.fonts).cell_height;
+        let ty = y + height.saturating_sub(glyph_height) / 2;
+        if height < glyph_height {
             return;
         }
         for c in chrome_text(text, budget) {
@@ -165,7 +271,17 @@ impl Renderer {
                 break;
             }
             if cells > 0 {
-                self.draw_char(frame, tx, ty, c, flags, cells, foreground);
+                let fonts = self.panel_fonts.as_deref_mut().unwrap_or(&mut self.fonts);
+                if let Some(glyph) = fonts.glyph(c, flags.contains(Flags::BOLD), false, false, cells) {
+                    super::blend_glyph(
+                        frame,
+                        tx as i32 + glyph.left,
+                        ty as i32 + glyph.top,
+                        glyph,
+                        foreground,
+                        (y, y + height),
+                    );
+                }
                 tx += cells * cw;
             }
         }
@@ -192,7 +308,7 @@ mod tests {
             for row in 5..18 {
                 renderer.panel(frame, [0, row * h, width, h], "host = server.example", Style::Muted);
             }
-            renderer.panel_spark(frame, [0, 20 * h, width, h], (0..120).map(|n| (n % 100) as f32), 120);
+            renderer.panel_spark(frame, [0, 20 * h, width, h], (0..120).map(|n| (n % 100) as f32), 120, 0);
         };
         for _ in 0..10 {
             paint(&mut renderer, &mut frame);
@@ -224,7 +340,7 @@ mod tests {
         let renderer = Renderer::new(&Config::default(), 1.0);
         let mut frame = Framebuffer::new(240, 64);
         frame.pixels.fill(0x123456);
-        renderer.panel_spark(&mut frame, [10, 10, 180, 30], [0.0, f32::NAN, 100.0].into_iter(), 3);
+        renderer.panel_spark(&mut frame, [10, 10, 180, 30], [0.0, f32::NAN, 100.0].into_iter(), 3, 0);
         let pad = renderer.cell_size().0;
         let width = 180 - pad * 2;
         let accent = renderer.colors.palette[6];
@@ -240,10 +356,12 @@ mod tests {
             }
         }
         assert!(frame.pixels.contains(&accent));
+        renderer.panel_spark(&mut frame, [10, 10, 180, 30], [95.0].into_iter(), 1, 90);
+        assert!(frame.pixels.contains(&renderer.panel_colors().warning));
         let before = frame.pixels.to_vec();
-        renderer.panel_spark(&mut frame, [10, 10, 0, 30], [100.0].into_iter(), 1);
-        renderer.panel_spark(&mut frame, [10, 10, 180, 0], [100.0].into_iter(), 1);
-        renderer.panel_spark(&mut frame, [10, 10, 180, 30], std::iter::empty(), 0);
+        renderer.panel_spark(&mut frame, [10, 10, 0, 30], [100.0].into_iter(), 1, 0);
+        renderer.panel_spark(&mut frame, [10, 10, 180, 0], [100.0].into_iter(), 1, 0);
+        renderer.panel_spark(&mut frame, [10, 10, 180, 30], std::iter::empty(), 0, 0);
         assert_eq!(frame.pixels, before);
     }
 }

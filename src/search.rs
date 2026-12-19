@@ -13,7 +13,32 @@ pub const QUERY_LIMIT: usize = 1024;
 pub const MATCH_LIMIT: usize = 1024;
 pub type Range = (Point, Point);
 
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Options {
+    pub(crate) ignore_case: bool,
+    pub(crate) whole_word: bool,
+}
+
+fn normalized(c: char, ignore_case: bool) -> char {
+    if ignore_case { c.to_lowercase().next().unwrap_or(c) } else { c }
+}
+fn word(c: char) -> bool {
+    c.is_alphanumeric() || c == '_' || crate::term::char_width(c) == 0
+}
+fn next_word(mut cursor: Cursor, term: &Terminal) -> bool {
+    loop {
+        match cursor.next(term) {
+            Some(Token::Char(c, ..)) => return word(c),
+            Some(Token::Boundary { soft: false }) | None => return false,
+            _ => (),
+        }
+    }
+}
+
 pub struct Search {
+    pub(crate) options: Options,
+    history: Tracked<String>,
+    recalled: usize,
     pub active: bool,
     query: Tracked<String>,
     pub caret: usize,
@@ -29,9 +54,10 @@ struct Run {
     prefix: Vec<usize>,
     cursor: Cursor,
     matched: usize,
-    recent: VecDeque<Range>,
-    checkpoint: Option<(Cursor, usize)>,
-    saved: VecDeque<Range>,
+    recent: VecDeque<(Point, bool)>,
+    previous_word: bool,
+    checkpoint: Option<(Cursor, usize, bool)>,
+    saved: VecDeque<(Point, bool)>,
     pub matches: VecDeque<Range>,
     selected: usize,
     done: bool,
@@ -46,6 +72,9 @@ impl Default for Search {
         let pool = crate::resources::current();
         Self {
             active: false,
+            options: Default::default(),
+            recalled: 0,
+            history: Tracked::new(String::new(), pool.lease(Kind::Search, 0).unwrap()),
             query: Tracked::new(String::new(), pool.lease(Kind::Search, 0).unwrap()),
             caret: 0,
             preedit: Tracked::new(String::new(), pool.lease(Kind::Search, 0).unwrap()),
@@ -86,10 +115,48 @@ impl Search {
         self.preedit.data.push_str(&value[..end]);
         self.input_limited = end < value.len();
     }
-    #[cfg(test)]
+    pub(crate) fn remember(&mut self) {
+        self.recalled = 0;
+        if self.query.is_empty() || self.history.lines().next_back() == Some(self.query()) {
+            return;
+        }
+        let want = self.history.len() + self.query.len() + 1;
+        if self.history.reserve_capacity(want.min(16 * (QUERY_LIMIT + 1))).is_none() {
+            return;
+        }
+        if self.history.lines().count() >= 16
+            && let Some(end) = self.history.find('\n')
+        {
+            self.history.data.drain(..=end);
+        }
+        self.history.data.push_str(&self.query);
+        self.history.data.push('\n');
+    }
+    pub(crate) fn recall(&mut self, older: bool, term: &Terminal) {
+        let count = self.history.lines().count();
+        if count == 0 {
+            return;
+        }
+        self.recalled = if older { (self.recalled + 1).min(count) } else { self.recalled.saturating_sub(1) };
+        let q = if self.recalled == 0 { "" } else { self.history.lines().rev().nth(self.recalled - 1).unwrap_or("") };
+        if self.query.reserve_capacity(q.len()).is_none() {
+            self.input_limited = true;
+            return;
+        }
+        self.query.data.clear();
+        self.query.data.push_str(q);
+        self.caret = q.len();
+        self.input_limited = false;
+        self.restart(term);
+    }
     pub fn replace_query(&mut self, value: &str, term: &Terminal) {
+        if value.len() > QUERY_LIMIT || self.query.reserve_capacity(value.len()).is_none() {
+            self.input_limited = true;
+            return;
+        }
         self.query.data.clear();
         self.caret = 0;
+        self.run = None;
         self.insert(value, term);
     }
     pub fn open(&mut self, term: &Terminal) {
@@ -113,10 +180,10 @@ impl Search {
         if let Some(run) = &mut self.run
             && run.can_reuse(count)
         {
-            run.reset(&self.query.data, term);
+            run.reset(&self.query.data, term, self.options.ignore_case);
             return;
         }
-        let replacement = Run::new(&self.query.data, term, self.query.memory.budget());
+        let replacement = Run::new(&self.query.data, term, self.query.memory.budget(), self.options.ignore_case);
         self.run_limited = replacement.is_none();
         self.run = replacement;
     }
@@ -212,7 +279,7 @@ impl Search {
             run.selected -= 1;
         } else {
             let before = run.matches.front().unwrap().0;
-            run.reset(&self.query.data, term);
+            run.reset(&self.query.data, term, self.options.ignore_case);
             self.run_limited = false;
             if before > (Point { line: term.text_bounds().0, col: 0 }) {
                 run.before = Some(before);
@@ -233,7 +300,8 @@ impl Search {
         let oldest = term.text_bounds().0;
         if run.revision != revision {
             let current = run.matches.get(run.selected).copied();
-            if let Some((cursor, matched)) = &run.checkpoint {
+            if let Some((cursor, matched, previous_word)) = &run.checkpoint {
+                run.previous_word = *previous_word;
                 run.cursor = *cursor;
                 run.matched = *matched;
                 run.recent.clear();
@@ -258,6 +326,7 @@ impl Search {
         }
         if run.cursor.point.line < oldest {
             run.cursor = Cursor::at(oldest);
+            run.previous_word = false;
             run.matched = 0;
             run.recent.clear();
             run.checkpoint = None;
@@ -280,7 +349,7 @@ impl Search {
             if run.cursor == Cursor::at(screen) {
                 run.saved.clear();
                 run.saved.extend(run.recent.iter().copied());
-                run.checkpoint = Some((run.cursor, run.matched));
+                run.checkpoint = Some((run.cursor, run.matched, run.previous_word));
             }
             if run.cursor.point.line >= end {
                 run.done = true;
@@ -288,6 +357,7 @@ impl Search {
             }
             match run.cursor.next(term) {
                 Some(Token::Char(c, first, last)) => {
+                    let c = normalized(c, self.options.ignore_case);
                     while run.matched > 0 && run.pattern[run.matched] != c {
                         run.matched = run.prefix[run.matched - 1];
                     }
@@ -297,10 +367,14 @@ impl Search {
                     if run.recent.len() == run.pattern.len() {
                         run.recent.pop_front();
                     }
-                    run.recent.push_back((first, last));
+                    run.recent.push_back((first, run.previous_word));
+                    run.previous_word = self.options.whole_word && word(c);
                     if run.matched == run.pattern.len() {
                         let range = (run.recent.front().unwrap().0, last);
                         run.matched = run.prefix[run.matched - 1];
+                        if self.options.whole_word && (run.recent.front().unwrap().1 || next_word(run.cursor, term)) {
+                            continue;
+                        }
                         if run.before.is_some_and(|p| range.0 >= p) {
                             run.before = None;
                             if run.matches.is_empty() {
@@ -333,6 +407,7 @@ impl Search {
                     }
                 }
                 Some(Token::Boundary { soft: false }) => {
+                    run.previous_word = false;
                     run.matched = 0;
                     run.recent.clear();
                 }
@@ -356,6 +431,12 @@ impl Search {
                 if self.0.limited() {
                     return f.write_str("查找 · 资源额度或输入长度不足，请调整后重试");
                 }
+                if self.0.options.ignore_case {
+                    f.write_str("Aa ")?;
+                }
+                if self.0.options.whole_word {
+                    f.write_str("全词 ")?;
+                }
                 let Some(run) = &self.0.run else {
                     return f.write_str("查找");
                 };
@@ -377,7 +458,10 @@ impl Search {
         Status(self)
     }
     pub fn resource_bytes(&self) -> usize {
-        self.query.capacity() + self.preedit.capacity() + self.run.as_ref().map_or(0, |r| r.memory.bytes())
+        self.history.capacity()
+            + self.query.capacity()
+            + self.preedit.capacity()
+            + self.run.as_ref().map_or(0, |r| r.memory.bytes())
     }
 }
 impl Run {
@@ -387,9 +471,10 @@ impl Run {
             && self.recent.capacity() >= n
             && self.saved.capacity() >= n
     }
-    fn reset(&mut self, query: &str, term: &Terminal) {
+    fn reset(&mut self, query: &str, term: &Terminal, ignore_case: bool) {
+        self.previous_word = false;
         self.pattern.clear();
-        self.pattern.extend(query.chars());
+        self.pattern.extend(query.chars().map(|c| normalized(c, ignore_case)));
         self.prefix.clear();
         self.prefix.resize(self.pattern.len(), 0);
         for i in 1..self.pattern.len() {
@@ -416,14 +501,19 @@ impl Run {
         self.seek_last = false;
         self.before = None;
     }
-    fn new(query: &str, term: &Terminal, pool: &std::sync::Arc<crate::resources::Budget>) -> Option<Self> {
+    fn new(
+        query: &str,
+        term: &Terminal,
+        pool: &std::sync::Arc<crate::resources::Budget>,
+        ignore_case: bool,
+    ) -> Option<Self> {
         let n = query.chars().count();
         if n == 0 || query.len() > QUERY_LIMIT {
             return None;
         }
         // 环形缓冲的分配实现可以按2次幂取整；取整余量也必须在分配前覆盖。
         let bytes = n * (std::mem::size_of::<char>() + std::mem::size_of::<usize>())
-            + 2 * n.next_power_of_two() * std::mem::size_of::<Range>()
+            + 2 * n.next_power_of_two() * std::mem::size_of::<(Point, bool)>()
             + MATCH_LIMIT * std::mem::size_of::<Range>();
         let mut memory = pool.lease(Kind::Search, bytes).ok()?;
         let mut pattern = Vec::new();
@@ -438,7 +528,8 @@ impl Run {
         matches.try_reserve_exact(MATCH_LIMIT).ok()?;
         let bytes = pattern.capacity() * std::mem::size_of::<char>()
             + prefix.capacity() * std::mem::size_of::<usize>()
-            + (recent.capacity() + saved.capacity() + matches.capacity()) * std::mem::size_of::<Range>();
+            + (recent.capacity() + saved.capacity()) * std::mem::size_of::<(Point, bool)>()
+            + matches.capacity() * std::mem::size_of::<Range>();
         memory.resize(bytes).ok()?;
         let mut result = Self {
             epoch: 0,
@@ -448,6 +539,7 @@ impl Run {
             cursor: Cursor::at(0),
             matched: 0,
             recent,
+            previous_word: false,
             saved,
             checkpoint: None,
             matches,
@@ -459,7 +551,7 @@ impl Run {
             before: None,
             memory,
         };
-        result.reset(query, term);
+        result.reset(query, term, ignore_case);
         Some(result)
     }
 }
@@ -530,6 +622,28 @@ mod tests {
         assert!(refused.decorations.is_empty() && refused.text.is_empty());
         assert!(refused.bar().unwrap().text.contains("资源额度"));
         assert_eq!(tiny.snapshot().used, 0);
+    }
+    #[test]
+    fn whole_word_checks_both_sides_and_search_recall_is_bounded() {
+        let mut term = Terminal::new(12, 5);
+        Parser::new().advance(&mut term, b"cat Cat scatter cat_ cat2 CAT");
+        let mut s = find(&term, "cat");
+        assert_eq!(s.matches().len(), 4);
+        s.options = Options { ignore_case: true, whole_word: true };
+        s.restart(&term);
+        drain(&mut s, &term);
+        assert_eq!(s.matches().len(), 3);
+        assert!(s.status().contains("全词"));
+        for n in 0..20 {
+            s.replace_query(&format!("find{n}"), &term);
+            s.remember();
+        }
+        for _ in 0..20 {
+            s.recall(true, &term);
+        }
+        assert_eq!(s.query(), "find4");
+        s.recall(false, &term);
+        assert_eq!(s.query(), "find5");
     }
     #[test]
     fn soft_wrap_wide_gap_and_combining_marks_map_to_real_cells() {

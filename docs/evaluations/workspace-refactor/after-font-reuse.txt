@@ -1,0 +1,276 @@
+before 1 WORKSPACE_INPUT p50=167ns p95=417ns p99=2958ns n=1000
+before 1 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=931 partial_us=26 canvases=5760000B
+before 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.18s
+before 1 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=416 p99_ns=2875
+before 1 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=375 p99_ns=2250
+before 1 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2333
+before 1 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=417 p99_ns=2667
+before 1 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=375 p99_ns=2459
+before 1 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=416 p99_ns=2584
+before 1 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=375 p99_ns=2083
+before 1 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=417 p99_ns=4917
+before 1 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=417 p99_ns=2458
+before 1 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=416 p99_ns=2416
+before 1 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=416 p99_ns=2708
+before 1 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=375 p99_ns=2959
+before 1 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=904
+before 1 LAYOUT_RESTORE round=0 panes=8 total_us=17777 ticks=123 spawn_tick_p50_us=2321 spawn_tick_max_us=3710
+before 1 LAYOUT_RESTORE round=1 panes=8 total_us=14801 ticks=116 spawn_tick_p50_us=1985 spawn_tick_max_us=2921
+before 1 LAYOUT_RESTORE round=2 panes=8 total_us=15114 ticks=98 spawn_tick_p50_us=2099 spawn_tick_max_us=2671
+before 1 LAYOUT_RESTORE round=3 panes=8 total_us=15337 ticks=118 spawn_tick_p50_us=2172 spawn_tick_max_us=2819
+before 1 LAYOUT_RESTORE round=4 panes=8 total_us=14451 ticks=104 spawn_tick_p50_us=1939 spawn_tick_max_us=2790
+before 1 LAYOUT_RESTORE round=5 panes=8 total_us=17529 ticks=106 spawn_tick_p50_us=2170 spawn_tick_max_us=3646
+before 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.44s
+final 1 WORKSPACE_INPUT p50=167ns p95=958ns p99=2834ns n=1000
+final 1 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=864 partial_us=22 canvases=5760000B
+final 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.14s
+final 1 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=1833 p99_ns=6750
+final 1 LAYOUT_INPUT round=0 mode=on p50_ns=208 p95_ns=542 p99_ns=3666
+final 1 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=416 p99_ns=2666
+final 1 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=2125 p99_ns=6458
+final 1 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=1917 p99_ns=5583
+final 1 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2625
+final 1 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=458 p99_ns=2500
+final 1 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=2000 p99_ns=7208
+final 1 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=1375 p99_ns=5291
+final 1 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=417 p99_ns=2500
+final 1 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=625 p99_ns=2958
+final 1 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=1917 p99_ns=6292
+final 1 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=888
+final 1 LAYOUT_RESTORE round=0 panes=8 total_us=16722 ticks=98 spawn_tick_p50_us=2044 spawn_tick_max_us=3339
+final 1 LAYOUT_RESTORE round=1 panes=8 total_us=14616 ticks=89 spawn_tick_p50_us=2045 spawn_tick_max_us=2693
+final 1 LAYOUT_RESTORE round=2 panes=8 total_us=14578 ticks=101 spawn_tick_p50_us=2067 spawn_tick_max_us=2667
+final 1 LAYOUT_RESTORE round=3 panes=8 total_us=14809 ticks=110 spawn_tick_p50_us=2108 spawn_tick_max_us=2670
+final 1 LAYOUT_RESTORE round=4 panes=8 total_us=15066 ticks=119 spawn_tick_p50_us=2040 spawn_tick_max_us=3244
+final 1 LAYOUT_RESTORE round=5 panes=8 total_us=16136 ticks=97 spawn_tick_p50_us=2121 spawn_tick_max_us=3272
+final 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.43s
+final 2 WORKSPACE_INPUT p50=167ns p95=458ns p99=2750ns n=1000
+final 2 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=863 partial_us=21 canvases=5760000B
+final 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 2 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=625 p99_ns=4500
+final 2 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=458 p99_ns=4167
+final 2 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=458 p99_ns=4958
+final 2 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=416 p99_ns=5000
+final 2 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=500 p99_ns=4708
+final 2 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2750
+final 2 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=417 p99_ns=2541
+final 2 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=417 p99_ns=4500
+final 2 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=583 p99_ns=5334
+final 2 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2625
+final 2 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2500
+final 2 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=417 p99_ns=4708
+final 2 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=887
+final 2 LAYOUT_RESTORE round=0 panes=8 total_us=16451 ticks=112 spawn_tick_p50_us=2375 spawn_tick_max_us=2608
+final 2 LAYOUT_RESTORE round=1 panes=8 total_us=14627 ticks=109 spawn_tick_p50_us=2144 spawn_tick_max_us=2475
+final 2 LAYOUT_RESTORE round=2 panes=8 total_us=16203 ticks=97 spawn_tick_p50_us=2215 spawn_tick_max_us=2983
+final 2 LAYOUT_RESTORE round=3 panes=8 total_us=14913 ticks=105 spawn_tick_p50_us=2146 spawn_tick_max_us=2694
+final 2 LAYOUT_RESTORE round=4 panes=8 total_us=15115 ticks=105 spawn_tick_p50_us=2119 spawn_tick_max_us=2656
+final 2 LAYOUT_RESTORE round=5 panes=8 total_us=14561 ticks=115 spawn_tick_p50_us=2107 spawn_tick_max_us=2548
+final 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.45s
+before 2 WORKSPACE_INPUT p50=167ns p95=416ns p99=3667ns n=1000
+before 2 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=910 partial_us=25 canvases=5760000B
+before 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 2 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=667 p99_ns=3666
+before 2 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=458 p99_ns=2792
+before 2 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=459 p99_ns=4417
+before 2 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=417 p99_ns=3000
+before 2 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=500 p99_ns=4833
+before 2 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2500
+before 2 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=458 p99_ns=2458
+before 2 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=417 p99_ns=3000
+before 2 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=417 p99_ns=2500
+before 2 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2542
+before 2 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2334
+before 2 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=458 p99_ns=5209
+before 2 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=906
+before 2 LAYOUT_RESTORE round=0 panes=8 total_us=15358 ticks=130 spawn_tick_p50_us=2130 spawn_tick_max_us=2701
+before 2 LAYOUT_RESTORE round=1 panes=8 total_us=14804 ticks=99 spawn_tick_p50_us=2051 spawn_tick_max_us=2553
+before 2 LAYOUT_RESTORE round=2 panes=8 total_us=15391 ticks=106 spawn_tick_p50_us=2130 spawn_tick_max_us=2789
+before 2 LAYOUT_RESTORE round=3 panes=8 total_us=15933 ticks=98 spawn_tick_p50_us=2074 spawn_tick_max_us=3750
+before 2 LAYOUT_RESTORE round=4 panes=8 total_us=15243 ticks=98 spawn_tick_p50_us=1954 spawn_tick_max_us=2904
+before 2 LAYOUT_RESTORE round=5 panes=8 total_us=15356 ticks=133 spawn_tick_p50_us=2161 spawn_tick_max_us=2557
+before 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.45s
+before 3 WORKSPACE_INPUT p50=208ns p95=583ns p99=3208ns n=1000
+before 3 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=915 partial_us=25 canvases=5760000B
+before 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 3 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=1000 p99_ns=5083
+before 3 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=500 p99_ns=2583
+before 3 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=416 p99_ns=2542
+before 3 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=458 p99_ns=4625
+before 3 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=500 p99_ns=5125
+before 3 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2666
+before 3 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=416 p99_ns=2458
+before 3 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=417 p99_ns=4959
+before 3 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=500 p99_ns=5000
+before 3 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=334 p99_ns=2541
+before 3 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2459
+before 3 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=417 p99_ns=5041
+before 3 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=912
+before 3 LAYOUT_RESTORE round=0 panes=8 total_us=16396 ticks=135 spawn_tick_p50_us=2288 spawn_tick_max_us=2889
+before 3 LAYOUT_RESTORE round=1 panes=8 total_us=15208 ticks=115 spawn_tick_p50_us=2147 spawn_tick_max_us=2822
+before 3 LAYOUT_RESTORE round=2 panes=8 total_us=15200 ticks=102 spawn_tick_p50_us=2001 spawn_tick_max_us=2686
+before 3 LAYOUT_RESTORE round=3 panes=8 total_us=15432 ticks=109 spawn_tick_p50_us=2043 spawn_tick_max_us=2969
+before 3 LAYOUT_RESTORE round=4 panes=8 total_us=15431 ticks=98 spawn_tick_p50_us=2069 spawn_tick_max_us=2718
+before 3 LAYOUT_RESTORE round=5 panes=8 total_us=15383 ticks=90 spawn_tick_p50_us=2127 spawn_tick_max_us=2981
+before 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.45s
+final 3 WORKSPACE_INPUT p50=167ns p95=834ns p99=3375ns n=1000
+final 3 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=892 partial_us=23 canvases=5760000B
+final 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.14s
+final 3 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=708 p99_ns=4500
+final 3 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=458 p99_ns=4875
+final 3 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=417 p99_ns=2625
+final 3 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=416 p99_ns=4500
+final 3 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=417 p99_ns=5083
+final 3 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2250
+final 3 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=584 p99_ns=5042
+final 3 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=375 p99_ns=2709
+final 3 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=416 p99_ns=4916
+final 3 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2625
+final 3 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=417 p99_ns=4833
+final 3 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=375 p99_ns=2625
+final 3 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=893
+final 3 LAYOUT_RESTORE round=0 panes=8 total_us=16269 ticks=119 spawn_tick_p50_us=2306 spawn_tick_max_us=2746
+final 3 LAYOUT_RESTORE round=1 panes=8 total_us=15729 ticks=100 spawn_tick_p50_us=2124 spawn_tick_max_us=3060
+final 3 LAYOUT_RESTORE round=2 panes=8 total_us=14695 ticks=108 spawn_tick_p50_us=2040 spawn_tick_max_us=2619
+final 3 LAYOUT_RESTORE round=3 panes=8 total_us=14852 ticks=105 spawn_tick_p50_us=1927 spawn_tick_max_us=2808
+final 3 LAYOUT_RESTORE round=4 panes=8 total_us=15015 ticks=125 spawn_tick_p50_us=2125 spawn_tick_max_us=2884
+final 3 LAYOUT_RESTORE round=5 panes=8 total_us=14692 ticks=111 spawn_tick_p50_us=2105 spawn_tick_max_us=2755
+final 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.45s
+final 4 WORKSPACE_INPUT p50=167ns p95=500ns p99=2708ns n=1000
+final 4 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=851 partial_us=22 canvases=5760000B
+final 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 4 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=750 p99_ns=4792
+final 4 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=459 p99_ns=2875
+final 4 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=417 p99_ns=2750
+final 4 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=416 p99_ns=2542
+final 4 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=375 p99_ns=2375
+final 4 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2583
+final 4 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=375 p99_ns=2375
+final 4 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=334 p99_ns=2416
+final 4 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=417 p99_ns=4959
+final 4 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=334 p99_ns=2334
+final 4 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=416 p99_ns=2333
+final 4 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=417 p99_ns=2292
+final 4 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=905
+final 4 LAYOUT_RESTORE round=0 panes=8 total_us=15040 ticks=103 spawn_tick_p50_us=2059 spawn_tick_max_us=2463
+final 4 LAYOUT_RESTORE round=1 panes=8 total_us=14685 ticks=82 spawn_tick_p50_us=2180 spawn_tick_max_us=2660
+final 4 LAYOUT_RESTORE round=2 panes=8 total_us=14866 ticks=111 spawn_tick_p50_us=1871 spawn_tick_max_us=2790
+final 4 LAYOUT_RESTORE round=3 panes=8 total_us=15700 ticks=88 spawn_tick_p50_us=2256 spawn_tick_max_us=2685
+final 4 LAYOUT_RESTORE round=4 panes=8 total_us=14489 ticks=102 spawn_tick_p50_us=1960 spawn_tick_max_us=2622
+final 4 LAYOUT_RESTORE round=5 panes=8 total_us=15134 ticks=94 spawn_tick_p50_us=2065 spawn_tick_max_us=2750
+final 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.44s
+before 4 WORKSPACE_INPUT p50=167ns p95=375ns p99=2708ns n=1000
+before 4 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=910 partial_us=25 canvases=5760000B
+before 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 4 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=500 p99_ns=4458
+before 4 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=458 p99_ns=2584
+before 4 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2167
+before 4 LAYOUT_INPUT round=1 mode=off p50_ns=209 p95_ns=458 p99_ns=7625
+before 4 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=459 p99_ns=2750
+before 4 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2375
+before 4 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=417 p99_ns=2292
+before 4 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=375 p99_ns=2667
+before 4 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=375 p99_ns=2750
+before 4 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2375
+before 4 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2166
+before 4 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=375 p99_ns=2584
+before 4 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=905
+before 4 LAYOUT_RESTORE round=0 panes=8 total_us=15785 ticks=105 spawn_tick_p50_us=2188 spawn_tick_max_us=2670
+before 4 LAYOUT_RESTORE round=1 panes=8 total_us=15141 ticks=103 spawn_tick_p50_us=1938 spawn_tick_max_us=3122
+before 4 LAYOUT_RESTORE round=2 panes=8 total_us=14895 ticks=115 spawn_tick_p50_us=2050 spawn_tick_max_us=2484
+before 4 LAYOUT_RESTORE round=3 panes=8 total_us=14421 ticks=111 spawn_tick_p50_us=2044 spawn_tick_max_us=2443
+before 4 LAYOUT_RESTORE round=4 panes=8 total_us=14680 ticks=116 spawn_tick_p50_us=2077 spawn_tick_max_us=2771
+before 4 LAYOUT_RESTORE round=5 panes=8 total_us=14686 ticks=106 spawn_tick_p50_us=1988 spawn_tick_max_us=2399
+before 4 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.44s
+before 5 WORKSPACE_INPUT p50=167ns p95=375ns p99=2542ns n=1000
+before 5 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=912 partial_us=25 canvases=5760000B
+before 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 5 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=459 p99_ns=3541
+before 5 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=542 p99_ns=5084
+before 5 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=417 p99_ns=2458
+before 5 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=375 p99_ns=2500
+before 5 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=417 p99_ns=4833
+before 5 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=334 p99_ns=2708
+before 5 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=375 p99_ns=2542
+before 5 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=416 p99_ns=5250
+before 5 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=375 p99_ns=2708
+before 5 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2500
+before 5 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=417 p99_ns=2792
+before 5 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=333 p99_ns=2375
+before 5 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=922
+before 5 LAYOUT_RESTORE round=0 panes=8 total_us=16226 ticks=126 spawn_tick_p50_us=2380 spawn_tick_max_us=2745
+before 5 LAYOUT_RESTORE round=1 panes=8 total_us=18415 ticks=116 spawn_tick_p50_us=2440 spawn_tick_max_us=3464
+before 5 LAYOUT_RESTORE round=2 panes=8 total_us=15358 ticks=102 spawn_tick_p50_us=2263 spawn_tick_max_us=2808
+before 5 LAYOUT_RESTORE round=3 panes=8 total_us=14789 ticks=95 spawn_tick_p50_us=1936 spawn_tick_max_us=2607
+before 5 LAYOUT_RESTORE round=4 panes=8 total_us=15820 ticks=114 spawn_tick_p50_us=2192 spawn_tick_max_us=3043
+before 5 LAYOUT_RESTORE round=5 panes=8 total_us=14871 ticks=91 spawn_tick_p50_us=1986 spawn_tick_max_us=2862
+before 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.45s
+final 5 WORKSPACE_INPUT p50=167ns p95=417ns p99=2416ns n=1000
+final 5 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=860 partial_us=21 canvases=5760000B
+final 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 5 LAYOUT_INPUT round=0 mode=off p50_ns=209 p95_ns=1709 p99_ns=9000
+final 5 LAYOUT_INPUT round=0 mode=on p50_ns=208 p95_ns=875 p99_ns=4750
+final 5 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2292
+final 5 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=1708 p99_ns=5500
+final 5 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=2000 p99_ns=6083
+final 5 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=458 p99_ns=2708
+final 5 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=417 p99_ns=2209
+final 5 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=1833 p99_ns=5792
+final 5 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=1375 p99_ns=5125
+final 5 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=416 p99_ns=2500
+final 5 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=417 p99_ns=2500
+final 5 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=1875 p99_ns=5959
+final 5 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=874
+final 5 LAYOUT_RESTORE round=0 panes=8 total_us=18829 ticks=135 spawn_tick_p50_us=2648 spawn_tick_max_us=3154
+final 5 LAYOUT_RESTORE round=1 panes=8 total_us=15233 ticks=107 spawn_tick_p50_us=2033 spawn_tick_max_us=2890
+final 5 LAYOUT_RESTORE round=2 panes=8 total_us=14755 ticks=102 spawn_tick_p50_us=1978 spawn_tick_max_us=3170
+final 5 LAYOUT_RESTORE round=3 panes=8 total_us=15329 ticks=104 spawn_tick_p50_us=2147 spawn_tick_max_us=2663
+final 5 LAYOUT_RESTORE round=4 panes=8 total_us=14664 ticks=112 spawn_tick_p50_us=2033 spawn_tick_max_us=2612
+final 5 LAYOUT_RESTORE round=5 panes=8 total_us=14596 ticks=96 spawn_tick_p50_us=2041 spawn_tick_max_us=2611
+final 5 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.45s
+final 6 WORKSPACE_INPUT p50=167ns p95=417ns p99=4333ns n=1000
+final 6 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=849 partial_us=21 canvases=5760000B
+final 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.13s
+final 6 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=1917 p99_ns=5417
+final 6 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=416 p99_ns=4083
+final 6 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=458 p99_ns=2667
+final 6 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=1917 p99_ns=6584
+final 6 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=1750 p99_ns=5208
+final 6 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2375
+final 6 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=417 p99_ns=2417
+final 6 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=1875 p99_ns=7208
+final 6 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=1709 p99_ns=5750
+final 6 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2583
+final 6 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2375
+final 6 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=1792 p99_ns=6167
+final 6 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=885
+final 6 LAYOUT_RESTORE round=0 panes=8 total_us=14711 ticks=94 spawn_tick_p50_us=2020 spawn_tick_max_us=2783
+final 6 LAYOUT_RESTORE round=1 panes=8 total_us=15742 ticks=101 spawn_tick_p50_us=2210 spawn_tick_max_us=3061
+final 6 LAYOUT_RESTORE round=2 panes=8 total_us=15341 ticks=98 spawn_tick_p50_us=2192 spawn_tick_max_us=2800
+final 6 LAYOUT_RESTORE round=3 panes=8 total_us=17488 ticks=65 spawn_tick_p50_us=2475 spawn_tick_max_us=3456
+final 6 LAYOUT_RESTORE round=4 panes=8 total_us=15382 ticks=102 spawn_tick_p50_us=2096 spawn_tick_max_us=3345
+final 6 LAYOUT_RESTORE round=5 panes=8 total_us=14727 ticks=114 spawn_tick_p50_us=2179 spawn_tick_max_us=2655
+final 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1074 filtered out; finished in 0.44s
+before 6 WORKSPACE_INPUT p50=167ns p95=375ns p99=3041ns n=1000
+before 6 WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=906 partial_us=25 canvases=5760000B
+before 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.14s
+before 6 LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=417 p99_ns=4959
+before 6 LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=417 p99_ns=3250
+before 6 LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2333
+before 6 LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=375 p99_ns=2542
+before 6 LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=375 p99_ns=2750
+before 6 LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2667
+before 6 LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=417 p99_ns=2875
+before 6 LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=333 p99_ns=2375
+before 6 LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=417 p99_ns=2583
+before 6 LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=416 p99_ns=2750
+before 6 LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2542
+before 6 LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=500 p99_ns=4708
+before 6 LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=896
+before 6 LAYOUT_RESTORE round=0 panes=8 total_us=15464 ticks=124 spawn_tick_p50_us=2028 spawn_tick_max_us=2810
+before 6 LAYOUT_RESTORE round=1 panes=8 total_us=14957 ticks=118 spawn_tick_p50_us=1979 spawn_tick_max_us=2451
+before 6 LAYOUT_RESTORE round=2 panes=8 total_us=14459 ticks=112 spawn_tick_p50_us=1993 spawn_tick_max_us=2839
+before 6 LAYOUT_RESTORE round=3 panes=8 total_us=14594 ticks=91 spawn_tick_p50_us=2111 spawn_tick_max_us=2559
+before 6 LAYOUT_RESTORE round=4 panes=8 total_us=15337 ticks=108 spawn_tick_p50_us=1930 spawn_tick_max_us=2744
+before 6 LAYOUT_RESTORE round=5 panes=8 total_us=14945 ticks=104 spawn_tick_p50_us=1974 spawn_tick_max_us=2879
+before 6 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1020 filtered out; finished in 0.44s

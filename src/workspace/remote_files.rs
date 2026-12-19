@@ -384,6 +384,17 @@ struct View {
     scroll: f64,
 }
 impl View {
+    fn snapshot_for(&self, binding: &Binding) -> Option<&crate::sftp::model::Listing> {
+        if self.loading
+            || self.error.is_some()
+            || self.binding.owner != binding.owner
+            || self.binding.profile != binding.profile
+            || !self.binding.profiles.shares(&binding.profiles)
+        {
+            return None;
+        }
+        self.listing()
+    }
     fn listing(&self) -> Option<&crate::sftp::model::Listing> {
         self.reply.as_ref()?.data.as_ref().ok()?.listing()
     }
@@ -447,6 +458,12 @@ pub(super) struct State {
     _memory: Lease,
 }
 impl State {
+    pub(super) fn transferring(&self, affected: impl Fn(u64) -> bool) -> bool {
+        self.files.iter().flatten().any(|f| {
+            !f.cancelled && !f.complete && f.status.snapshot().end.is_none() && affected(f.binding.owner.session)
+        }) || ((self.batch.is_some() || self.upload.is_some())
+            && self.attempted.as_ref().is_some_and(|(id, _, _)| affected(*id)))
+    }
     /// 当前连接的主机名，用于按主机静音；本地连接或尚未连接时没有主机。
     fn host(&self) -> Option<&str> {
         let (_, profiles, index) = self.attempted.as_ref()?;
@@ -558,7 +575,7 @@ impl Workspace {
         self.sftp_route()
             && self.left_page == LeftPage::Files
             && self.left_rect.visible()
-            && self.left_rect.h >= 4 * self.driver.renderer.cell_size().1
+            && self.left_rect.h >= 4 * self.driver.renderer.panel_cell().1
     }
     /// 显式测试候选入口：配置仅在第一次使用时捕获；后续操作复用同一实例和账本。
     pub(super) fn start_remote_files(&mut self, paths: Paths<'_>, path: &[u8]) -> Result<Ticket, Failure> {
@@ -712,7 +729,7 @@ impl Workspace {
             state.view.as_ref().is_some_and(|v| v.binding.valid(self) && v.binding.owner.session == self.selected);
         let visible = self.left_page == LeftPage::Files
             && self.left_rect.visible()
-            && self.left_rect.h >= 4 * self.driver.renderer.cell_size().1;
+            && self.left_rect.h >= 4 * self.driver.renderer.panel_cell().1;
         if !valid || !visible {
             let had = state.view.is_some() || state.pending.iter().any(Option::is_some);
             let dismiss = state.cancel_directories(self.authentication.as_ref().and_then(|a| a.task));
@@ -1702,7 +1719,7 @@ impl Workspace {
         if r.h >= 2 * h {
             let slot = (r.w / 4).max(1);
             // 窄侧栏按每槽可用显示列降级：完整 → 双字 → 单字。
-            let per = slot / self.driver.renderer.cell_size().0.max(1);
+            let per = slot / self.driver.renderer.panel_cell().0.max(1);
             let tier = if per >= 4 {
                 0
             } else if per >= 2 {
@@ -1732,11 +1749,11 @@ impl Workspace {
         if r.h >= 3 * h {
             // 输入/确认行必须能独立显示操作对象；窄面板保留路径末尾，名称不会被裁掉。
             let incomplete = view.and_then(|v| v.listing()).is_some_and(|l| l.incomplete);
-            let prefix = if incomplete { (8 * self.driver.renderer.cell_size().0).min(r.w) } else { 0 };
+            let prefix = if incomplete { (8 * self.driver.renderer.panel_cell().0).min(r.w) } else { 0 };
             if incomplete {
                 self.driver.renderer.panel_row(&mut self.frame, [r.x, r.y + 2 * h, prefix, h], "[不完整]", true);
             }
-            let width = (r.w - prefix) / self.driver.renderer.cell_size().0.max(1);
+            let width = (r.w - prefix) / self.driver.renderer.panel_cell().0.max(1);
             let batch = self.delete_line(state).or_else(|| self.upload_line(state)).or_else(|| self.batch_line(state));
             let line = match (&state.form, &state.confirm, batch) {
                 (_, _, Some(batch)) => crate::term::clip(&batch, width),
@@ -1800,7 +1817,7 @@ impl Workspace {
             } else {
                 let slot = (r.w / count.max(1)).max(1);
                 // 窄面板按每槽可用显示列降级：完整标签 → 双字 → 单字，避免被裁成半个词。
-                let per = slot / self.driver.renderer.cell_size().0.max(1);
+                let per = slot / self.driver.renderer.panel_cell().0.max(1);
                 let tier = if per >= 6 {
                     0
                 } else if per >= 4 {
@@ -1841,7 +1858,7 @@ impl Workspace {
                 self.batch_paths(state)
             };
             for (i, path) in paths.into_iter().enumerate() {
-                let width = r.w / self.driver.renderer.cell_size().0.max(1);
+                let width = r.w / self.driver.renderer.panel_cell().0.max(1);
                 self.driver.renderer.panel_row(
                     &mut self.frame,
                     [r.x, r.y + (4 + i) * h, r.w, h],
@@ -1904,6 +1921,10 @@ mod tests {
     }
     pub(super) fn close(app: &mut Workspace) {
         let mut keep = app.event(Event::CloseRequested);
+        if app.pending_close.is_some() {
+            assert!(keep && !app.sftp_exiting());
+            keep = app.event(Event::Key { key: Key::Enter, mods: Mods::default() });
+        }
         until(|| {
             if keep {
                 keep = app.tick();
@@ -2940,7 +2961,7 @@ mod real_connection {
                                 app.driver.last_draw = Instant::now() - FRAME_INTERVAL;
                                 let _ = app.draw();
                                 let area = app.authentication.as_ref().unwrap().controller.caret().unwrap();
-                                let (cw, ch) = app.driver.renderer.cell_size();
+                                let (cw, ch) = app.driver.renderer.panel_cell();
                                 let bounds = Workspace::authentication_bounds(&app.frame, &app.driver.renderer);
                                 let (x, y) = ((bounds[0] + 16 * cw) as f64, (area[1] + 2 * ch + ch / 2) as f64);
                                 app.event(Event::MouseDown { button: MouseButton::Left, x, y, mods: Mods::default() });

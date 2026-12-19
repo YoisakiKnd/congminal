@@ -635,3 +635,45 @@ pub(in crate::workspace) fn send_fixture_answer(app: &mut Workspace) {
     app.event(Event::MouseDown { button: MouseButton::Left, x, y, mods: Mods::default() });
     app.event(Event::MouseUp { button: MouseButton::Left, x, y, mods: Mods::default() });
 }
+
+#[test]
+fn cancel_window_close_leaves_transfer_running() {
+    let parent = Budget::new(256 * 1024 * 1024, 1024 * 1024 * 1024);
+    let _scope = Scope::enter(parent.clone());
+    let mut app = workspace();
+    app.start_remote_files(paths(), b".").unwrap();
+    app.submit_remote_transfer(upload(Path::new("/unused-source"), b"/unused-target")).unwrap();
+    until(|| {
+        app.tick();
+        app.sftp.as_ref().unwrap().files[0].as_ref().unwrap().complete
+    });
+    let state = app.sftp.as_mut().unwrap();
+    let old = state.files[0].as_ref().unwrap().status.clone();
+    let (status, progress) = service::Status::new(
+        state.service.budget(),
+        old.source(),
+        old.direction(),
+        old.from().clone(),
+        old.to().clone(),
+        1,
+    )
+    .unwrap();
+
+    progress.begin().unwrap();
+    let file = state.files[0].as_mut().unwrap();
+    file.status = status;
+    file.complete = false;
+    assert!(app.event(Event::CloseRequested));
+    assert!(app.pending_close.is_some() && !app.sftp_exiting());
+    assert!(app.event(Event::Key { key: Key::Escape, mods: Mods::default() }));
+    assert!(app.pending_close.is_none() && !app.sftp_exiting());
+    progress.advance(1).unwrap();
+    let file = app.sftp.as_mut().unwrap().files[0].as_mut().unwrap();
+    assert!(!file.cancelled);
+    file.status = old;
+    file.complete = true;
+    drop(progress);
+    close(&mut app);
+    drop(app);
+    released(&parent);
+}

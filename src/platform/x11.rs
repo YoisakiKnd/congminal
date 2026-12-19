@@ -387,6 +387,7 @@ pub struct Window {
     wake_read: UnixStream,
     wake_write: Arc<UnixStream>,
     atoms: Atoms,
+    dnd: drop_files::DropFiles,
     /// 我们复制的文字。X11 的剪贴板只是"所有权"，内容一直留在复制它的程序手里，别人来要时才给。
     clipboard: Option<super::CopyText>,
     paste_read: Option<super::PasteRequest>,
@@ -397,6 +398,7 @@ pub struct Window {
     gpu: Gpu<gles::Gles>,
 }
 
+mod drop_files;
 struct Atoms {
     clipboard: Atom,
     utf8_string: Atom,
@@ -545,6 +547,7 @@ impl Window {
                 wake_read,
                 wake_write: Arc::new(wake_write),
                 atoms,
+                dnd: drop_files::DropFiles::new(display, window, atom),
                 clipboard: None,
                 paste_read: None,
                 opacity: None,
@@ -615,6 +618,7 @@ impl Window {
         if !app.event(Event::Resize { width: self.width, height: self.height }) {
             return;
         }
+        let mut active_pointer = super::Pointer::Arrow;
         let mut fds = [
             PollFd { fd: unsafe { XConnectionNumber(self.display) }, events: POLLIN, revents: 0 },
             PollFd { fd: self.wake_read.as_raw_fd(), events: POLLIN, revents: 0 },
@@ -629,6 +633,28 @@ impl Window {
                     continue;
                 }
                 for e in self.translate(&mut event) {
+                    if let Event::MouseMove { x, y, .. } = &e {
+                        use super::Pointer;
+                        let next = app.pointer(*x, *y);
+                        if next != active_pointer {
+                            let shape = match next {
+                                Pointer::Arrow => XC_LEFT_PTR,
+                                Pointer::Text => 152,
+                                Pointer::Across => 108,
+                                Pointer::Down => 116,
+                                Pointer::Hand => 60,
+                            };
+                            // SAFETY: XDefineCursor 保留服务器引用，应用释放临时句柄。
+                            unsafe {
+                                let cursor = XCreateFontCursor(self.display, shape);
+                                if cursor != 0 {
+                                    XDefineCursor(self.display, self.window, cursor);
+                                    XFreeCursor(self.display, cursor);
+                                    active_pointer = next;
+                                }
+                            }
+                        }
+                    }
                     if !app.event(e) {
                         return;
                     }
@@ -717,6 +743,13 @@ impl Window {
                 CLIENT_MESSAGE if event.client.data[0] as Atom == self.wm_delete => vec![Event::CloseRequested],
                 // 窗口被直接销毁（`xdotool windowclose`、窗口管理器崩溃、别的进程 XDestroyWindow）时
                 // 不会经过 WM_DELETE_WINDOW；不退出的话进程会没有窗口地留在后台，连带子进程一起。
+                CLIENT_MESSAGE => {
+                    self.drop_message(event.client);
+                    vec![]
+                }
+                SELECTION_NOTIFY if event.selection.selection == self.dnd.selection => {
+                    self.drop_selection(event.selection)
+                }
                 DESTROY_NOTIFY => vec![Event::CloseRequested],
                 FOCUS_IN | FOCUS_OUT => {
                     let focused = event.type_ == FOCUS_IN;
@@ -931,7 +964,12 @@ impl Window {
         }
         // 控制转换会把 Ctrl+Shift+Minus 变成与 Ctrl+/ 相同的 0x1f；
         // 对缩放符号保留布局产生的 keysym，让动作分发能区分，VT 编码仍在 input 层完成。
-        if mods.ctrl && matches!(keysym, 0x2b | 0x2d | 0x30 | 0x3d | 0x5f | 0x29) {
+        if mods.ctrl
+            && (matches!(keysym, 0x2b | 0x2d | 0x30 | 0x3d | 0x5f | 0x29)
+                || (mods.shift
+                    && (0x20..=0x7e).contains(&keysym)
+                    && (mods.alt || "!@#$%^&*12345678".contains(keysym as u8 as char))))
+        {
             return vec![Event::Key { key: Key::Char(char::from_u32(keysym as u32).unwrap()), mods }];
         }
         text.chars().map(|c| Event::Key { key: Key::Char(c), mods }).collect()

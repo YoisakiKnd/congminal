@@ -102,6 +102,11 @@ impl ClipboardRead {
     }
 }
 pub enum Event {
+    FilesDropped {
+        paths: Vec<String>,
+        x: f64,
+        y: f64,
+    },
     Key {
         key: Key,
         mods: Mods,
@@ -195,7 +200,19 @@ pub enum ClipboardRequest {
     Paste(PasteRequest),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pointer {
+    Arrow,
+    Text,
+    Across,
+    Down,
+    Hand,
+}
+
 pub trait App {
+    fn pointer(&self, _x: f64, _y: f64) -> Pointer {
+        Pointer::Arrow
+    }
     /// 处理一个事件。返回 false 表示退出。
     fn event(&mut self, event: Event) -> bool;
     /// 受保护输入有独立拥有者；默认丢弃并清理，不能回落为 Text/Preedit。
@@ -304,5 +321,44 @@ mod clipboard_tests {
         assert_eq!(empty.utf16(&[]).as_deref(), Some(""));
         assert!(empty.utf8(b"x").is_none());
         assert!(empty.utf16(&[b'x' as u16]).is_none());
+    }
+}
+
+#[cfg(any(test, target_os = "linux"))]
+fn decode_file_uris(data: &[u8]) -> Option<Vec<String>> {
+    let mut paths = Vec::new();
+    for uri in std::str::from_utf8(data).ok()?.lines().filter(|v| !v.is_empty() && !v.starts_with('#')) {
+        let rest = uri.strip_prefix("file://")?;
+        let path = rest.strip_prefix("localhost/").map(|v| &rest[rest.len() - v.len() - 1..]).unwrap_or(rest);
+        if paths.len() >= 32 || !path.starts_with('/') || path.starts_with("//") || path.len() > 12288 {
+            return None;
+        }
+        let mut bytes = Vec::new();
+        let mut input = path.bytes();
+        while let Some(c) = input.next() {
+            let c = if c == b'%' {
+                let hi = (input.next()? as char).to_digit(16)?;
+                let lo = (input.next()? as char).to_digit(16)?;
+                (16 * hi + lo) as u8
+            } else {
+                c
+            };
+            if c.is_ascii_control() || bytes.len() >= 4096 {
+                return None;
+            }
+            bytes.push(c);
+        }
+        paths.push(String::from_utf8(bytes).ok()?);
+    }
+    (!paths.is_empty()).then_some(paths)
+}
+#[test]
+fn file_drop_uri_list_accepts_local_paths_and_rejects_invalid_batches() {
+    assert_eq!(
+        decode_file_uris(b"# files\r\nfile:///tmp/a%20b\r\nfile://localhost/tmp/c\r\n").unwrap(),
+        ["/tmp/a b", "/tmp/c"]
+    );
+    for data in ["file://host/tmp/x", "file:///tmp/x%0A", "file:///tmp/%ZZ", "file:///tmp/a\nhttps://example.org/"] {
+        assert!(decode_file_uris(data.as_bytes()).is_none());
     }
 }

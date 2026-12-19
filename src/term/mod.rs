@@ -1385,6 +1385,11 @@ impl Terminal {
     }
     // ---- 擦除和编辑 ----
 
+    pub(crate) fn clear_display(&mut self, history: bool) {
+        self.scroll_to_bottom();
+        self.erase_display(if history { 3 } else { 2 });
+        self.text_epoch = self.text_epoch.wrapping_add(1);
+    }
     fn erase_display(&mut self, mode: usize) {
         if !self.alt_active && mode <= 3 {
             self.shell.invalidate_current_output();

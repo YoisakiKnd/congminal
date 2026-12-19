@@ -16,7 +16,7 @@ import time
 
 
 def instrument(source):
-    old = "app.width = if app.width == 1200 { 1190 } else { 1200 };\n                app.relayout().unwrap();"
+    old = "app.width = if app.width == 1200 { 1190 } else { 1200 };\n            app.relayout().unwrap();"
     settle = "wait(&mut app, |a| !resize_busy(a));" if "fn resize_busy(" in source else ""
     new = """let previous_cols = app.driver.session.term.cols();
                 app.width = if app.width == 1200 { 1200 - 4 * app.driver.renderer.cell_size().0 } else { 1200 };
@@ -44,7 +44,10 @@ def instrument(source):
     )
     pos = source.index('"M4STRESS done')
     source = source[:pos] + source[pos:].replace("max_key.as_micros()", "max_key.as_micros(), max_relayout.as_micros()", 1)
-    source = source[:begin] + source[begin:].replace("        drop(app);", '        eprintln!("REFLOW_HISTOGRAM {:?}", resize_histogram);\n        drop(app);', 1)
+    source = source[:begin] + source[begin:].replace("drop(app);", 'eprintln!("REFLOW_HISTOGRAM {:?}", resize_histogram);\n    drop(app);', 1)
+    for marker in ("REFLOW_HISTOGRAM", "actual_reflows={actual_reflows}", "let mut max_relayout"):
+        if source[begin:].count(marker) != 1:
+            raise RuntimeError(f"压力测试注入失败：{marker}")
     return source
 
 
@@ -93,16 +96,18 @@ def main():
         copy_root = Path(tmp)
         for name in ("src", "assets"):
             shutil.copytree(workspace_root / name, copy_root / name)
-        for name in ("Cargo.toml", "Cargo.lock"):
+        (copy_root / "docs").mkdir()
+        for name in ("Cargo.toml", "Cargo.lock", "build.rs", "docs/configuration.md"):
             shutil.copy2(workspace_root / name, copy_root / name)
         sources = {str(p.relative_to(copy_root)): hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in (copy_root / "src").rglob("*.rs")}
-        test = copy_root / "src/workspace.rs"
+        test = copy_root / "src/workspace/tests.rs"
         if args.ui_rounds is None:
             test.write_text(instrument(test.read_text()))
-        subprocess.run(["cargo", "test", "--offline", "--release", "--no-run"], cwd=copy_root, check=True)
+        cargo = ["cargo", "test", "--offline", "--release", "--bin", "congminal"]
+        subprocess.run([*cargo, "--no-run"], cwd=copy_root, check=True)
         target = "bench_ui_resize" if args.ui_rounds is not None else "stress_workspace_sessions"
-        command = ["cargo", "test", "--offline", "--release", f"workspace::tests::{target}",
+        command = [*cargo, f"workspace::tests::{target}",
                    "--", "--ignored", "--exact", "--nocapture", "--test-threads=1"]
         log = copy_root / "run.log"
         samples = []

@@ -34,6 +34,16 @@ padding = 4
 # 只保存 UI 元数据，不含路径、标题、命令、终端文本或输入；恢复时重新启动当前配置的 shell。
 # 若已开始输入/点击则取消迟到的恢复。删除 .workspace 文件即可重置布局。
 restore-layout = false
+# 以下仅适用于主动保存、打开的项目快照，模板和自动布局永不写入目录或自定义名称。
+project-directories = false
+project-names = false
+# 仅当目录保存开启、项目名和首窗格目录匹配、且配置档指定绝对程序路径和绝对目录时生效。
+# trusted-project = "项目甲"
+# startup-profile = "dev"
+# macOS/Linux 在创建本地会话时向系统查询当前 Shell 目录。不可确认时回退到 shell.working-directory。
+# 不会把 SSH 或终端输出中的路径当作启动目录。显式选择的配置档优先。
+inherit-split-directory = true
+inherit-tab-directory = false
 
 # SFTP 已包含在默认三平台构建；精简构建可用 --no-default-features 关闭。
 # 启用只开放 SSH 会话文件页的“连接”按钮，点击前不创建池、工作器或连接。
@@ -117,14 +127,14 @@ opacity = 1.0
 
 [colors]
 # 显式设置的颜色覆盖主题，并在切换主题时保留；以下展示 dark 的默认值。
-# foreground = "#d8d8d8"
-# background = "#1e1e1e"
-# cursor = "#e0e0e0"
-# cursor-text = "#1e1e1e"
-# selection-background = "#264f78"
-# preedit-background = "#3a3d41"
+# foreground = "#dce3ed"
+# background = "#171b22"
+# cursor = "#b7d8ff"
+# cursor-text = "#171b22"
+# selection-background = "#304b67"
+# preedit-background = "#283647"
 # bold-is-bright = true
-# palette = ["#000000", "#cd3131"] # 最多 256 项，依次覆盖调色板
+# palette = ["#101318", "#f47783"] # 最多 256 项，依次覆盖调色板
 
 [keybindings]
 # Primary 在 macOS 是 Cmd，其他平台是 Ctrl+Shift。键名不区分大小写。
@@ -198,6 +208,15 @@ hide-context = false
 # 工作区快捷键（Primary：macOS 为 Cmd，其他为 Ctrl+Shift）：
 # Primary+T=new-tab，Primary+W=close-pane，Ctrl+Tab/Shift+Ctrl+Tab 切换标签。
 # Primary+D=split-right，Primary+Enter=split-down，Ctrl+PageDown=next-pane。
+# Primary+Alt+方向键按实际位置聚焦相邻窗格，如 Primary+Alt+Left=focus-pane-left。
+# Primary+Alt+G=search-across，搜索栏内 F2 忽略大小写，F4 全词，↑↓ 回顾查询。
+# Primary+K=quick-switch，搜索会话、目录和连接。
+# Primary+P=command-palette，命令面板显示当前生效的自定义键位。
+# Primary+Alt+F=search-sessions，Primary+Alt+B=fold-sessions。
+# Primary+1 至 Primary+8 按位置直达，Primary+Alt+M=recent-tab。
+# Primary+Alt+R=rename-tab，Primary+Alt+P=pin-tab，Primary+Alt+T=duplicate-tab。
+# Primary+Alt+Z=toggle-pane-zoom，Primary+Alt+Equal=balance-panes，Primary+Alt+S=swap-pane。
+# Primary+Alt+H/J/K/L 调整尺寸，Primary+Alt+PageUp/PageDown 跨标签移动窗格。
 # Ctrl+PageUp=previous-pane，Ctrl+Shift+PageUp/PageDown 重排标签。
 # Primary+B=toggle-left-sidebar，Primary+I=toggle-right-sidebar。
 # 可在已有 [keybindings] 中覆盖；跨运行保存须启用 [workspace] restore-layout。
@@ -232,3 +251,4 @@ hide-context = false
 # forward-dynamic = "1080" # 动态转发（ssh -D，SOCKS）：只写 [绑定地址:]端口
 # 三种转发合计最多 16 条，只挂在交互式终端上（SFTP/监控/Git 的后台通道不重复开）
 # program = "/usr/bin/ssh" # 外部后端候选的程序路径
+# Primary+L=clear-screen，Primary+Alt+O=open-location，清除历史可绑定 clear-history。

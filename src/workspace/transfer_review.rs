@@ -65,6 +65,7 @@ impl Review {
         binding: Binding,
         payload: Payload,
         status: Option<&service::Status>,
+        conflict: Option<Option<u64>>,
         pool: &Arc<crate::resources::Budget>,
     ) -> Result<Self, Failure> {
         let _scope = SftpInputScope::enter(pool.clone()).map_err(|_| Failure::Budget)?;
@@ -93,6 +94,13 @@ impl Review {
         let mut text = String::new();
         text.try_reserve_exact(capacity).map_err(|_| Failure::Budget)?;
         write!(text,"{}\n操作：{direction}\n数据长度：{length} 字节\n源（原名字节的转义显示）：\n{}\n目标（原名字节的转义显示）：\n{}\n",identity.display(),from.label(),to.label()).unwrap();
+        if let Some(size) = conflict {
+            text.push_str("同名冲突：远端目录快照中已有目标");
+            if let Some(bytes) = size {
+                write!(text, "（{bytes} 字节）").unwrap()
+            }
+            text.push_str("。快照可能过期，请在覆盖前核对。\n");
+        }
         if let Some(status) = status {
             let s = status.snapshot();
             writeln!(
@@ -282,7 +290,14 @@ impl Workspace {
                 version,
             },
         };
-        let review = Review::new(binding, payload, None, state.service.budget())?;
+        let conflict = state
+            .view
+            .as_ref()
+            .and_then(|v| v.snapshot_for(&binding))
+            .filter(|l| upload && l.path.bytes() == &remote[..slash.max(1)])
+            .and_then(|l| l.entries.iter().find(|e| e.name == name))
+            .map(|e| e.attrs.size);
+        let review = Review::new(binding, payload, None, conflict, state.service.budget())?;
         self.panes[index].auth_generation = review.binding.owner.generation;
         self.sftp.as_mut().unwrap().review = Some(review);
         self.transfer_review_opened();
@@ -314,7 +329,8 @@ impl Workspace {
             Some(target) => Some(path_value(budget, target.local.as_os_str().as_encoded_bytes())?),
             None => None,
         };
-        state.review = Some(Review::new(file.binding.clone(), Payload::Report { open }, Some(&file.status), budget)?);
+        state.review =
+            Some(Review::new(file.binding.clone(), Payload::Report { open }, Some(&file.status), None, budget)?);
         self.transfer_review_opened();
         Ok(())
     }
@@ -605,6 +621,21 @@ pub(super) mod tests {
             replace: service::Replace::ExplicitlyApproved,
             resume: None,
         }
+    }
+    #[test]
+    fn remote_same_name_is_a_warning_not_overwrite_permission() {
+        let mut app = workspace();
+        app.start_remote_files(paths(), b"/remote").unwrap();
+        super::super::tests::loaded_with(&mut app, &[("data", false, Some(123))]);
+        app.open_transfer_review(selection(Path::new("/local/data"), b"/remote/data")).unwrap();
+        let review = app.sftp.as_ref().unwrap().review.as_ref().unwrap();
+        assert!(review.text.data.contains("同名冲突") && review.text.data.contains("123 字节"));
+        assert!(overwrite_is_off(&app));
+        app.transfer_review_action(Control::Cancel);
+        app.open_transfer_review(selection(Path::new("/local/data"), b"/else/data")).unwrap();
+        assert!(!app.sftp.as_ref().unwrap().review.as_ref().unwrap().text.data.contains("同名冲突"));
+        app.transfer_review_action(Control::Cancel);
+        close(&mut app);
     }
     #[test]
     fn complete_visible_pages_are_required_and_overwrite_requires_fresh_review() {

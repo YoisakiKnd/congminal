@@ -251,3 +251,26 @@ fn concurrent_last_references_return_the_single_face_ticket_once() {
         assert_eq!(pool.snapshot().used, 0);
     }
 }
+
+#[test]
+fn panel_subset_uses_only_matching_faces_and_rejects_incomplete_catalogs() {
+    let pool = Budget::new(2 * 1024 * 1024, 2 * 1024 * 1024);
+    let mut catalog = Catalog::new(&pool);
+    let ui = crate::font::PLATFORM_MONO[0];
+    for (i, name) in [ui, "ignored fixture family", ui].into_iter().enumerate() {
+        assert!(
+            catalog
+                .push(FaceInfo::new(Path::new("face.ttf"), i, vec![name.to_lowercase()], 400, false, &pool).unwrap())
+        );
+    }
+    let subset = catalog.panel_subset().unwrap();
+    assert_eq!(subset.iter().map(|face| face.index).collect::<Vec<_>>(), vec![0, 2]);
+    catalog.limited = true;
+    assert!(catalog.panel_subset().is_none());
+    catalog.limited = false;
+    let face = catalog[0].clone();
+    for _ in 0..64 {
+        assert!(catalog.push(face.clone()));
+    }
+    assert!(catalog.panel_subset().is_none());
+}

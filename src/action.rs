@@ -27,6 +27,14 @@ impl Focus {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Direction {
+    Left,
+    Right,
+    Up,
+    Down,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
     Copy,
@@ -60,6 +68,7 @@ pub enum Action {
     ClearNotifications,
     NewTab,
     ClosePane,
+    CloseTab,
     NextTab,
     PreviousTab,
     MoveTabLeft,
@@ -68,6 +77,47 @@ pub enum Action {
     SplitDown,
     NextPane,
     PreviousPane,
+    TaskNotices,
+
+    GitFind,
+
+    Connections,
+
+    Settings,
+
+    SaveProject,
+    Projects,
+    SaveTemplate,
+
+    ClearScreen,
+    ClearHistory,
+    OpenLocation,
+
+    SearchAcross,
+
+    QuickSwitch,
+
+    CommandPalette,
+
+    SearchSessions,
+    FoldSessions,
+
+    GoToTab(u8),
+    RecentTab,
+
+    RenameTab,
+    PinTab,
+    DuplicateTab,
+
+    TogglePaneZoom,
+    BalancePanes,
+    ResizePane(Direction),
+    SwapPane,
+    MovePaneNextTab,
+    MovePanePreviousTab,
+
+    FocusPane(Direction),
+
     ToggleLeftSidebar,
     ToggleRightSidebar,
     ShowGitPanel,
@@ -89,6 +139,11 @@ impl Chord {
                 let c = if mods.ctrl {
                     match c {
                         ')' if mods.shift => '0',
+                        '!' | '@' | '#' | '$' | '%' | '^' | '&' | '*'
+                            if mods.shift && !mods.alt && !cfg!(target_os = "macos") =>
+                        {
+                            (b'1' + "!@#$%^&*".find(c).unwrap() as u8) as char
+                        }
                         '\x01'..='\x1a' => ((c as u8 - 1) + b'a') as char,
                         _ => c,
                     }
@@ -206,6 +261,38 @@ pub(crate) const DEFAULT_BINDINGS: &[(&str, Action)] = &[
     ("Primary+Enter", Action::SplitDown),
     ("Ctrl+PageDown", Action::NextPane),
     ("Ctrl+PageUp", Action::PreviousPane),
+    ("Primary+L", Action::ClearScreen),
+    ("Primary+Alt+O", Action::OpenLocation),
+    ("Primary+Alt+G", Action::SearchAcross),
+    ("Primary+K", Action::QuickSwitch),
+    ("Primary+P", Action::CommandPalette),
+    ("Primary+Alt+F", Action::SearchSessions),
+    ("Primary+Alt+B", Action::FoldSessions),
+    ("Primary+1", Action::GoToTab(1)),
+    ("Primary+2", Action::GoToTab(2)),
+    ("Primary+3", Action::GoToTab(3)),
+    ("Primary+4", Action::GoToTab(4)),
+    ("Primary+5", Action::GoToTab(5)),
+    ("Primary+6", Action::GoToTab(6)),
+    ("Primary+7", Action::GoToTab(7)),
+    ("Primary+8", Action::GoToTab(8)),
+    ("Primary+Alt+M", Action::RecentTab),
+    ("Primary+Alt+R", Action::RenameTab),
+    ("Primary+Alt+P", Action::PinTab),
+    ("Primary+Alt+T", Action::DuplicateTab),
+    ("Primary+Alt+Z", Action::TogglePaneZoom),
+    ("Primary+Alt+Equal", Action::BalancePanes),
+    ("Primary+Alt+S", Action::SwapPane),
+    ("Primary+Alt+PageUp", Action::MovePanePreviousTab),
+    ("Primary+Alt+PageDown", Action::MovePaneNextTab),
+    ("Primary+Alt+H", Action::ResizePane(Direction::Left)),
+    ("Primary+Alt+L", Action::ResizePane(Direction::Right)),
+    ("Primary+Alt+K", Action::ResizePane(Direction::Up)),
+    ("Primary+Alt+J", Action::ResizePane(Direction::Down)),
+    ("Primary+Alt+Left", Action::FocusPane(Direction::Left)),
+    ("Primary+Alt+Right", Action::FocusPane(Direction::Right)),
+    ("Primary+Alt+Up", Action::FocusPane(Direction::Up)),
+    ("Primary+Alt+Down", Action::FocusPane(Direction::Down)),
     ("Ctrl+Shift+PageUp", Action::MoveTabLeft),
     ("Ctrl+Shift+PageDown", Action::MoveTabRight),
     ("Primary+F", Action::Search),
@@ -230,6 +317,36 @@ impl Default for Bindings {
     }
 }
 impl Bindings {
+    /// 反查当前生效的快捷键，包括覆盖或移除的默认项。
+    pub(crate) fn shortcuts(&self, action: &Action) -> String {
+        let mut keys = Vec::new();
+        for (chord, bound) in &self.0 {
+            if bound != action {
+                continue;
+            }
+            let m = chord.mods;
+            let mut label = String::new();
+            for (on, text) in [
+                (m.ctrl, "Ctrl+"),
+                (m.shift, "Shift+"),
+                (m.alt, "Alt+"),
+                (m.logo, if cfg!(target_os = "macos") { "Cmd+" } else { "Super+" }),
+            ] {
+                if on {
+                    label.push_str(text);
+                }
+            }
+            match chord.key {
+                Key::Char(' ') => label.push_str("Space"),
+                Key::Char(c) => label.push(c.to_ascii_uppercase()),
+                Key::F(n) => label.push_str(&format!("F{n}")),
+                key => label.push_str(&format!("{key:?}")),
+            }
+            keys.push(label);
+        }
+        keys.sort();
+        keys.join(" / ")
+    }
     pub fn action(&self, key: Key, mods: Mods) -> Option<&Action> {
         self.0.get(&Chord::normalized(key, mods))
     }
@@ -286,6 +403,7 @@ pub(crate) const NAMES: &[(&str, Action)] = &[
     ("clear-notifications", Action::ClearNotifications),
     ("new-tab", Action::NewTab),
     ("close-pane", Action::ClosePane),
+    ("close-tab", Action::CloseTab),
     ("next-tab", Action::NextTab),
     ("previous-tab", Action::PreviousTab),
     ("move-tab-left", Action::MoveTabLeft),
@@ -294,6 +412,46 @@ pub(crate) const NAMES: &[(&str, Action)] = &[
     ("split-down", Action::SplitDown),
     ("next-pane", Action::NextPane),
     ("previous-pane", Action::PreviousPane),
+    ("task-notices", Action::TaskNotices),
+    ("git-find", Action::GitFind),
+    ("connections", Action::Connections),
+    ("settings", Action::Settings),
+    ("save-project", Action::SaveProject),
+    ("projects", Action::Projects),
+    ("save-template", Action::SaveTemplate),
+    ("clear-screen", Action::ClearScreen),
+    ("clear-history", Action::ClearHistory),
+    ("open-location", Action::OpenLocation),
+    ("search-across", Action::SearchAcross),
+    ("quick-switch", Action::QuickSwitch),
+    ("command-palette", Action::CommandPalette),
+    ("search-sessions", Action::SearchSessions),
+    ("fold-sessions", Action::FoldSessions),
+    ("go-to-tab-1", Action::GoToTab(1)),
+    ("go-to-tab-2", Action::GoToTab(2)),
+    ("go-to-tab-3", Action::GoToTab(3)),
+    ("go-to-tab-4", Action::GoToTab(4)),
+    ("go-to-tab-5", Action::GoToTab(5)),
+    ("go-to-tab-6", Action::GoToTab(6)),
+    ("go-to-tab-7", Action::GoToTab(7)),
+    ("go-to-tab-8", Action::GoToTab(8)),
+    ("recent-tab", Action::RecentTab),
+    ("rename-tab", Action::RenameTab),
+    ("pin-tab", Action::PinTab),
+    ("duplicate-tab", Action::DuplicateTab),
+    ("toggle-pane-zoom", Action::TogglePaneZoom),
+    ("balance-panes", Action::BalancePanes),
+    ("swap-pane", Action::SwapPane),
+    ("move-pane-previous-tab", Action::MovePanePreviousTab),
+    ("move-pane-next-tab", Action::MovePaneNextTab),
+    ("resize-pane-left", Action::ResizePane(Direction::Left)),
+    ("resize-pane-right", Action::ResizePane(Direction::Right)),
+    ("resize-pane-up", Action::ResizePane(Direction::Up)),
+    ("resize-pane-down", Action::ResizePane(Direction::Down)),
+    ("focus-pane-left", Action::FocusPane(Direction::Left)),
+    ("focus-pane-right", Action::FocusPane(Direction::Right)),
+    ("focus-pane-up", Action::FocusPane(Direction::Up)),
+    ("focus-pane-down", Action::FocusPane(Direction::Down)),
     ("toggle-left-sidebar", Action::ToggleLeftSidebar),
     ("toggle-right-sidebar", Action::ToggleRightSidebar),
     ("show-git-panel", Action::ShowGitPanel),
@@ -346,6 +504,14 @@ mod tests {
         }
         assert_eq!(bindings.action(Key::Char('+'), mods), Some(&Action::FontIncrease));
         assert!(bindings.action(Key::Char('c'), Mods { ctrl: true, ..Default::default() }).is_none());
+    }
+    #[test]
+    fn default_chords_never_shadow_a_different_action() {
+        let bindings = Bindings::default();
+        for (name, action) in DEFAULT_BINDINGS {
+            let chord = Chord::parse(name).unwrap();
+            assert_eq!(bindings.action(chord.key, chord.mods), Some(action), "{name}");
+        }
     }
     #[test]
     fn invalid_and_conflicting_bindings_keep_other_actions() {

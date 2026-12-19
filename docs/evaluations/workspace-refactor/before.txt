@@ -1,0 +1,105 @@
+WORKSPACE_INPUT p50=167ns p95=375ns p99=2500ns n=1000
+WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=1130 partial_us=38 canvases=5760000B
+LAYOUT_INPUT round=0 mode=off p50_ns=208 p95_ns=583 p99_ns=4750
+LAYOUT_INPUT round=0 mode=on p50_ns=208 p95_ns=542 p99_ns=3625
+LAYOUT_INPUT round=1 mode=on p50_ns=208 p95_ns=375 p99_ns=2458
+LAYOUT_INPUT round=1 mode=off p50_ns=208 p95_ns=500 p99_ns=3041
+LAYOUT_INPUT round=2 mode=off p50_ns=208 p95_ns=667 p99_ns=5708
+LAYOUT_INPUT round=2 mode=on p50_ns=208 p95_ns=542 p99_ns=3042
+LAYOUT_INPUT round=3 mode=on p50_ns=209 p95_ns=541 p99_ns=2916
+LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=417 p99_ns=4708
+LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=416 p99_ns=2208
+LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=458 p99_ns=5000
+LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=292 p99_ns=2542
+LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=333 p99_ns=2166
+LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=926
+LAYOUT_RESTORE round=0 panes=8 total_us=19261 ticks=105 spawn_tick_p50_us=2351 spawn_tick_max_us=4498
+LAYOUT_RESTORE round=1 panes=8 total_us=19723 ticks=174 spawn_tick_p50_us=2775 spawn_tick_max_us=3860
+LAYOUT_RESTORE round=2 panes=8 total_us=17522 ticks=121 spawn_tick_p50_us=2491 spawn_tick_max_us=3873
+LAYOUT_RESTORE round=3 panes=8 total_us=20855 ticks=155 spawn_tick_p50_us=2677 spawn_tick_max_us=4299
+LAYOUT_RESTORE round=4 panes=8 total_us=21765 ticks=126 spawn_tick_p50_us=3142 spawn_tick_max_us=4282
+LAYOUT_RESTORE round=5 panes=8 total_us=32965 ticks=227 spawn_tick_p50_us=4851 spawn_tick_max_us=7127
+WORKSPACE_INPUT p50=250ns p95=500ns p99=3000ns n=1000
+WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=1325 partial_us=37 canvases=5760000B
+LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=375 p99_ns=5750
+LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=667 p99_ns=2416
+LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=333 p99_ns=2125
+LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=375 p99_ns=2375
+LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=417 p99_ns=2333
+LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=333 p99_ns=2167
+LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=375 p99_ns=2292
+LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=292 p99_ns=3250
+LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=333 p99_ns=2208
+LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=292 p99_ns=2167
+LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=333 p99_ns=2417
+LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=375 p99_ns=2334
+LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=995
+LAYOUT_RESTORE round=0 panes=8 total_us=18836 ticks=141 spawn_tick_p50_us=2605 spawn_tick_max_us=3510
+LAYOUT_RESTORE round=1 panes=8 total_us=19370 ticks=132 spawn_tick_p50_us=2921 spawn_tick_max_us=3312
+LAYOUT_RESTORE round=2 panes=8 total_us=20191 ticks=139 spawn_tick_p50_us=2497 spawn_tick_max_us=4133
+LAYOUT_RESTORE round=3 panes=8 total_us=16936 ticks=136 spawn_tick_p50_us=2275 spawn_tick_max_us=3620
+LAYOUT_RESTORE round=4 panes=8 total_us=16785 ticks=139 spawn_tick_p50_us=2441 spawn_tick_max_us=3008
+LAYOUT_RESTORE round=5 panes=8 total_us=15339 ticks=108 spawn_tick_p50_us=2215 spawn_tick_max_us=2853
+WORKSPACE_INPUT p50=167ns p95=375ns p99=3291ns n=1000
+WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=947 partial_us=27 canvases=5760000B
+LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=500 p99_ns=4667
+LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=334 p99_ns=2125
+LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2500
+LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=417 p99_ns=2958
+LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=333 p99_ns=2250
+LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=375 p99_ns=2541
+LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=333 p99_ns=2291
+LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=334 p99_ns=2208
+LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=375 p99_ns=2125
+LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=375 p99_ns=2667
+LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=334 p99_ns=2041
+LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=416 p99_ns=2875
+LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=925
+LAYOUT_RESTORE round=0 panes=8 total_us=20043 ticks=124 spawn_tick_p50_us=2927 spawn_tick_max_us=4370
+LAYOUT_RESTORE round=1 panes=8 total_us=16971 ticks=126 spawn_tick_p50_us=2377 spawn_tick_max_us=3422
+LAYOUT_RESTORE round=2 panes=8 total_us=18022 ticks=128 spawn_tick_p50_us=2479 spawn_tick_max_us=3312
+LAYOUT_RESTORE round=3 panes=8 total_us=18400 ticks=124 spawn_tick_p50_us=2500 spawn_tick_max_us=3118
+LAYOUT_RESTORE round=4 panes=8 total_us=16665 ticks=129 spawn_tick_p50_us=2274 spawn_tick_max_us=3365
+LAYOUT_RESTORE round=5 panes=8 total_us=15654 ticks=120 spawn_tick_p50_us=2124 spawn_tick_max_us=3052
+WORKSPACE_INPUT p50=167ns p95=375ns p99=2667ns n=1000
+WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=931 partial_us=26 canvases=5760000B
+LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=333 p99_ns=2584
+LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=375 p99_ns=2291
+LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=292 p99_ns=2166
+LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=375 p99_ns=2666
+LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=333 p99_ns=2167
+LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=334 p99_ns=2125
+LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=333 p99_ns=2167
+LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=375 p99_ns=5083
+LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=333 p99_ns=2458
+LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=292 p99_ns=2167
+LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2167
+LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=417 p99_ns=2625
+LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=896
+LAYOUT_RESTORE round=0 panes=8 total_us=14570 ticks=120 spawn_tick_p50_us=1922 spawn_tick_max_us=2673
+LAYOUT_RESTORE round=1 panes=8 total_us=14764 ticks=112 spawn_tick_p50_us=1886 spawn_tick_max_us=2866
+LAYOUT_RESTORE round=2 panes=8 total_us=14934 ticks=127 spawn_tick_p50_us=2161 spawn_tick_max_us=2988
+LAYOUT_RESTORE round=3 panes=8 total_us=15854 ticks=109 spawn_tick_p50_us=2294 spawn_tick_max_us=2729
+LAYOUT_RESTORE round=4 panes=8 total_us=16000 ticks=105 spawn_tick_p50_us=2072 spawn_tick_max_us=2988
+LAYOUT_RESTORE round=5 panes=8 total_us=15354 ticks=98 spawn_tick_p50_us=2068 spawn_tick_max_us=3428
+WORKSPACE_INPUT p50=167ns p95=334ns p99=2583ns n=1000
+WORKSPACE_FRAME panes=4 pixels=1600x900 full_us=917 partial_us=25 canvases=5760000B
+LAYOUT_INPUT round=0 mode=off p50_ns=167 p95_ns=916 p99_ns=5083
+LAYOUT_INPUT round=0 mode=on p50_ns=167 p95_ns=375 p99_ns=2250
+LAYOUT_INPUT round=1 mode=on p50_ns=167 p95_ns=375 p99_ns=2709
+LAYOUT_INPUT round=1 mode=off p50_ns=167 p95_ns=375 p99_ns=2583
+LAYOUT_INPUT round=2 mode=off p50_ns=167 p95_ns=375 p99_ns=5000
+LAYOUT_INPUT round=2 mode=on p50_ns=167 p95_ns=417 p99_ns=2500
+LAYOUT_INPUT round=3 mode=on p50_ns=167 p95_ns=416 p99_ns=2833
+LAYOUT_INPUT round=3 mode=off p50_ns=167 p95_ns=375 p99_ns=2292
+LAYOUT_INPUT round=4 mode=off p50_ns=167 p95_ns=334 p99_ns=2667
+LAYOUT_INPUT round=4 mode=on p50_ns=167 p95_ns=333 p99_ns=2708
+LAYOUT_INPUT round=5 mode=on p50_ns=167 p95_ns=375 p99_ns=2458
+LAYOUT_INPUT round=5 mode=off p50_ns=167 p95_ns=334 p99_ns=2000
+LAYOUT_FORMAT panes=8 bytes=131 roundtrip_mean_ns=909
+LAYOUT_RESTORE round=0 panes=8 total_us=16679 ticks=111 spawn_tick_p50_us=2412 spawn_tick_max_us=3395
+LAYOUT_RESTORE round=1 panes=8 total_us=17459 ticks=106 spawn_tick_p50_us=2349 spawn_tick_max_us=3422
+LAYOUT_RESTORE round=2 panes=8 total_us=16063 ticks=53 spawn_tick_p50_us=2224 spawn_tick_max_us=3335
+LAYOUT_RESTORE round=3 panes=8 total_us=16839 ticks=114 spawn_tick_p50_us=2388 spawn_tick_max_us=2822
+LAYOUT_RESTORE round=4 panes=8 total_us=17114 ticks=109 spawn_tick_p50_us=2399 spawn_tick_max_us=3489
+LAYOUT_RESTORE round=5 panes=8 total_us=15756 ticks=115 spawn_tick_p50_us=2170 spawn_tick_max_us=2931

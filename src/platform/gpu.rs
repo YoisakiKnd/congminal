@@ -137,3 +137,34 @@ pub(super) fn deliver(app: &mut dyn App, notice: Option<Notice>) -> bool {
         }
     }
 }
+
+#[cfg(all(test, unix))]
+#[test]
+fn failed_replay_returns_to_cpu_and_redraws_the_terminal() {
+    struct Lost;
+    impl Backend for Lost {
+        fn name(&self) -> &str {
+            "test"
+        }
+        fn software(&self) -> bool {
+            false
+        }
+        fn present(&mut self, _: &DrawList, _: usize, _: usize) -> Result<bool, String> {
+            Err("lost".into())
+        }
+    }
+    let mut app = crate::integration_tests::app("");
+    let mut gpu = Gpu::<Lost>::new(RendererChoice::Gpu);
+    let notice = gpu.start(&mut app, || Ok(Lost));
+    assert!(deliver(&mut app, notice));
+    let (frame, _) = app.draw().unwrap();
+    let list = frame.list().unwrap();
+    gpu.list = list.id();
+    let notice = gpu.present(list, frame.width, frame.height);
+    assert!(matches!(notice, Some(Notice::Fallback)));
+    assert!(deliver(&mut app, notice));
+    let (frame, damage) = app.draw().unwrap();
+    assert!(frame.list().is_none());
+    assert_eq!(damage.height, frame.height);
+    assert!(frame.pixels.iter().any(|&c| c != 0));
+}

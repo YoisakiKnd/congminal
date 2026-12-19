@@ -47,14 +47,14 @@ impl Theme {
         let (foreground, background, cursor, cursor_text, selection, preedit, palette) = match self {
             Self::Dark => return colors,
             Self::Light => (
-                0x30343b,
-                0xfafaf7,
-                0x3659b8,
+                0x253143,
+                0xf7f9fc,
+                0x27589f,
                 0xffffff,
-                0xcbd9f1,
-                0xe2e7ef,
+                0xc9ddf6,
+                0xe3eaf4,
                 [
-                    0x24272e, 0xb42d35, 0x287a3e, 0x906118, 0x315bb5, 0x8547a4, 0x16777b, 0xd9dce3, 0x626977, 0xd64b54,
+                    0x24272e, 0xb42d35, 0x166638, 0x805304, 0x284ea2, 0x8547a4, 0x09696e, 0xd9dce3, 0x626977, 0xd64b54,
                     0x398a50, 0xa27122, 0x4675d1, 0xa160bc, 0x258b90, 0xffffff,
                 ],
             ),

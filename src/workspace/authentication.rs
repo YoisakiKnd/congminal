@@ -76,6 +76,7 @@ impl Workspace {
             state.suspend_transfer_paths();
         }
         self.authentication = Some(overlay);
+        self.cancel_paste();
         self.allow_restore = false;
         self.restoring = None;
         self.drag = None;
@@ -264,7 +265,8 @@ fn discard_input(event: Event) -> Option<Event> {
             text.clear();
             None
         }
-        Event::ProtectedPaste(_)
+        Event::FilesDropped { .. }
+        | Event::ProtectedPaste(_)
         | Event::PasteFailed
         | Event::Key { .. }
         | Event::Copy
@@ -460,6 +462,9 @@ mod tests {
         assert_eq!(app.paste_target, Some(1));
         let decoded = ordinary.utf8(b"FRESH_PLAIN_CLIPBOARD\n");
         app.event(ordinary.finish(decoded));
+        assert!(app.paste_review.is_some());
+        assert!(!terminal_text(&app, 1).contains("FRESH_PLAIN_CLIPBOARD"));
+        app.event(Event::Key { key: crate::Key::Enter, mods: crate::Mods::default() });
         let until = Instant::now() + Duration::from_secs(5);
         while !terminal_text(&app, 1).contains("FRESH_PLAIN_CLIPBOARD") {
             assert!(app.tick());
