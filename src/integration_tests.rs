@@ -558,8 +558,7 @@ fn every_theme_paints_its_own_palette() {
         assert!(painted * 10 > total, "{}：背景色只占 {painted}/{total}", theme.name());
         assert!(fb.pixels.contains(&fg), "{}：没画出前景色", theme.name());
         // 六个基础色块都要按位出现，说明调色板确实来自主题而不是硬编码。
-        for index in 1..=6 {
-            let expected = app.config.colors.palette[index];
+        for (index, &expected) in app.config.colors.palette.iter().enumerate().take(7).skip(1) {
             assert!(fb.pixels.contains(&expected), "{}：调色板 {index}（{expected:06x}）没有画出来", theme.name());
         }
         if let Some(dir) = std::env::var_os("CONGMINAL_THEME_PREVIEW_DIR") {

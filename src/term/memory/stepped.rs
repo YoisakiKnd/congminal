@@ -284,11 +284,7 @@ impl ResizeJob {
                     term.cursor.col = self.cursor.1.min(cols - 1);
                     term.cursor.pending_wrap = self.pending_wrap;
                     term.display_offset = term.display_offset.min(term.history.len());
-                    let old_cols = term.tabs.len();
-                    term.tabs.resize(cols, false);
-                    for col in old_cols..cols {
-                        term.tabs[col] = col % 8 == 0;
-                    }
+                    term.resize_tabs(cols);
                     term.scroll_top = 0;
                     term.scroll_bottom = rows - 1;
                     term.links.reflow(term.text_bounds().2);

@@ -260,6 +260,12 @@ pub struct Palette {
 }
 
 impl Terminal {
+    /// 保留现有列的自定义制表位，只为新列补上默认间隔。
+    fn resize_tabs(&mut self, cols: usize) {
+        self.tabs.truncate(cols);
+        self.tabs.extend((self.tabs.len()..cols).map(|col| col % 8 == 0));
+    }
+
     pub(crate) fn graphics_alternate(&self) -> bool {
         self.alt_active
     }
@@ -781,11 +787,7 @@ impl Terminal {
         }
         self.display_offset = self.display_offset.min(self.history.len());
 
-        let old_cols = self.tabs.len();
-        self.tabs.resize(cols, false);
-        for col in old_cols..cols {
-            self.tabs[col] = col % 8 == 0;
-        }
+        self.resize_tabs(cols);
 
         self.scroll_top = 0;
         self.scroll_bottom = rows - 1;
@@ -2398,6 +2400,18 @@ mod tests {
         // RIS 清空栈
         Parser::new().advance(&mut t, b"\x1b[>1u\x1bc");
         assert_eq!(t.keyboard_flags(), 0);
+    }
+
+    #[test]
+    fn resize_tabs_preserves_custom_stops_and_initializes_new_columns() {
+        let mut t = run(20, 1, "");
+        t.tabs[3] = true;
+        t.tabs[8] = false;
+        t.tabs[16] = false;
+        t.resize_tabs(10);
+        assert_eq!(t.tabs.len(), 10);
+        t.resize_tabs(25);
+        assert!(t.tabs[3] && !t.tabs[8] && t.tabs[16] && t.tabs[24]);
     }
 
     #[test]
